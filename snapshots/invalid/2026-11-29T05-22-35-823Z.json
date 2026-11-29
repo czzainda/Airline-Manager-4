@@ -1,0 +1,50 @@
+{
+  "takenAt": "2026-11-29T05:22:35.823Z",
+  "reasons": [
+    "closure: parsed 125 route rows, header says 229",
+    "closure: routes+pending+parked != fleet total 243"
+  ],
+  "header": {
+    "routes": 229,
+    "pending": 14,
+    "parked": 0,
+    "fleet": 243
+  },
+  "healing": [
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 228,
+      "count": 124,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 2,
+      "expected": 228,
+      "count": 125,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 3,
+      "expected": 229,
+      "count": 125,
+      "unparsed": 0
+    },
+    {
+      "tab": "Pending",
+      "kind": "drift-sweep",
+      "was": 15,
+      "now": 14
+    }
+  ],
+  "parsedCounts": {
+    "routes": 125,
+    "pending": 14,
+    "parked": 0
+  }
+}
