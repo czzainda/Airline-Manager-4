@@ -47,7 +47,11 @@
 // start; a revisited page signature (pagination loop) is recovered
 // once the same way, and a loop even the resume cannot break sends
 // the next whole-tab re-capture in through a panel reopen. Only
-// when those are spent does pagination stop as before. After all
+// when those are spent does pagination stop as before. (Loop
+// recovery v2, 2026-11-30: the resume backs off one page - it
+// resumes from one page BEFORE the breakpoint - and the whole-tab
+// re-capture after an unhealed loop waits 30s before its panel
+// reopen; the did-not-change recovery is unchanged.) After all
 // four tabs, the header is read once more and any
 // tab whose count moved during the run is re-captured (drift sweep,
 // max 2 attempts). A fourth healing shape sits between the per-tab
@@ -57,7 +61,9 @@
 // registrations < header, a registration duplicated). It is named
 // by analyzeRouteDrift (utils) and recovered by a short wait plus a
 // Routes-only re-capture, max 2 rounds (added 2026-11-27 per the
-// repair-log E entry of 2026-11-26). Counts can sit still while an aircraft crosses
+// repair-log E entry of 2026-11-26; v2 2026-11-30: the wait
+// escalates 30s then 90s and each round re-enters the panel through
+// reopenPanel() before the re-capture). Counts can sit still while an aircraft crosses
 // tabs mid-run, so an identity sweep follows: a registration found
 // in two tabs at once re-captures the earlier-captured tab (max 2
 // sweeps; added 2026-11-20, run 44794576556). Every correction is
@@ -238,6 +244,9 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
     // whole-tab Routes re-capture after a loop the in-loop resume
     // could not break goes in through a fresh panel instead of
     // re-walking the stuck one (repair-log E entry, 2026-11-29).
+    // Also used by the page-drift recovery (v2, 2026-11-30), which
+    // re-enters the panel before each of its Routes-only
+    // re-captures.
     // Best effort by design - if the panel will not re-open, the
     // capture still proceeds and the self-check remains the judge.
     const reopenPanel = async (): Promise<boolean> => {
@@ -393,10 +402,13 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
         // pages / seenRegs / visitedSigs intact. Returns false when
         // the walk cannot reach the breakpoint. Shared by the two
         // Routes pagination recoveries below (did-not-change and
-        // pagination loop). The page-drift recovery further down
-        // does NOT use this helper: that layer waits 30s and
-        // re-captures the whole Routes tab via captureVerified,
-        // unchanged (2026-11-27, 30s x 2).
+        // pagination loop; the did-not-change call passes its
+        // breakpoint unchanged, the loop call passes one page
+        // before its breakpoint - v2, 2026-11-30). The page-drift
+        // recovery further down does NOT use this helper: that
+        // layer waits (30s, then 90s - v2, 2026-11-30), re-enters
+        // the panel via reopenPanel() and re-captures the whole
+        // Routes tab via captureVerified.
         const reopenTabAndResume = async (targetStart: number): Promise<boolean> => {
             const shapeNow = rowShape(await containerText());
             const tabBtn = page.locator('.listBtns', { hasText: tab }).first();
@@ -429,27 +441,55 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
         const dncStage = new Map<number, number>();
         // The pagination-loop resume is spent once per capture.
         let loopResumed = false;
+        // Set by the v2 loop resume when it backs off one page: the
+        // first page collected after the resume is the backed-off
+        // page itself, already collected once as the last page
+        // before the loop, so the loop check below lets exactly
+        // that one re-collection through (and only when the page
+        // shown really is that last collected page). Its rows are
+        // re-read, never double-counted: parseRoutes dedupes by
+        // registration and seenRegs is a set, so the one-page
+        // overlap changes no count; the row behind the boundary
+        // cannot be skipped either, because paging then continues
+        // forward from the backed-off page through the loop page.
+        let loopRevisitOk = false;
         for (let p = 0; p < 30; p++) {
             const text = await waitSettled();
             const sig = rowShape(text);
-            if (pages.length > 0 && visitedSigs.has(sig)) {
+            const toleratedRevisit =
+                tab === 'Routes' &&
+                loopRevisitOk &&
+                pages.length > 0 &&
+                sig === rowShape(pages[pages.length - 1]);
+            if (pages.length > 0 && visitedSigs.has(sig) && !toleratedRevisit) {
                 // A page signature we already collected: pagination
                 // is looping.
                 if (tab === 'Routes' && !loopResumed) {
                     // Routes loop recovery (repair-log E entry,
-                    // 2026-11-29): wait a short interval, re-open
-                    // the Routes tab and resume ONCE from the
-                    // breakpoint. currentStart is the start of the
-                    // page this loop kept us from reaching (it was
-                    // set when that page's link was clicked), and
-                    // the pages collected so far stay collected.
+                    // 2026-11-29; v2 2026-11-30): wait a short
+                    // interval, re-open the Routes tab and resume
+                    // ONCE - from one page BEFORE the breakpoint
+                    // (20 rows back, one page). Resuming from the
+                    // loop page itself landed on the same signature
+                    // again in both live tests (2026-11-30 08:39
+                    // and 11:39 follow-ups); backing off re-walks
+                    // the boundary page in the fresh tab session
+                    // before stepping into the loop page.
+                    // currentStart is the start of the page this
+                    // loop kept us from reaching (it was set when
+                    // that page's link was clicked), and the pages
+                    // collected so far stay collected.
                     loopResumed = true;
-                    log(`Tab ${tab}: pagination loop at signature ${sig}; waiting 5s, then re-opening the tab and resuming from start=${currentStart}.`);
-                    heal.push({ tab, kind: 'pagination-loop-resume', signature: sig, resumeStart: currentStart, atPage: p + 1 });
+                    const resumeStart = Math.max(0, currentStart - 20);
+                    log(`Tab ${tab}: pagination loop at signature ${sig}; waiting 5s, then re-opening the tab and resuming from start=${resumeStart}.`);
+                    heal.push({ tab, kind: 'pagination-loop-resume', signature: sig, loopStart: currentStart, resumeStart, atPage: p + 1 });
                     await page.waitForTimeout(5000);
-                    if (await reopenTabAndResume(currentStart))
+                    if (await reopenTabAndResume(resumeStart)) {
+                        loopRevisitOk = resumeStart < currentStart;
+                        currentStart = resumeStart;
                         continue;
-                    log(`Tab ${tab}: loop resume from start=${currentStart} did not reach the breakpoint.`);
+                    }
+                    log(`Tab ${tab}: loop resume from start=${resumeStart} did not reach the breakpoint.`);
                 }
                 // Stop and let the caller's verify-and-recapture
                 // layer deal with it. A Routes loop that even the
@@ -461,6 +501,11 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
                     routesLoopUnhealed = true;
                 break;
             }
+            // Collecting a page now (a fresh one, or the one
+            // tolerated re-collection of the backed-off page): the
+            // tolerance is spent - any later repeat is a real loop
+            // again.
+            loopRevisitOk = false;
             visitedSigs.add(sig);
             pages.push(text);
             for (const m of text.match(/^B-[0-9][0-9A-Za-z-]* - /gm) || [])
@@ -552,11 +597,17 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
             // the in-loop resume could not break sends this
             // whole-tab re-capture in through a panel reopen
             // (repair-log E entry, 2026-11-29): re-walking the
-            // stuck panel state would land on the same loop.
+            // stuck panel state would land on the same loop. v2
+            // (2026-11-30): a 30s wait now precedes the reopen -
+            // both live tests showed the immediate reopen reaching
+            // the game while its paging state was still stuck, so
+            // the wait lets that state settle first; the reopen
+            // itself is the same sequence as before.
             if (tab === 'Routes' && routesLoopUnhealed) {
                 routesLoopUnhealed = false;
-                log('Routes re-capture after an unhealed pagination loop: re-opening the panel first.');
-                heal.push({ tab, kind: 'panel-reopen' });
+                log('Routes re-capture after an unhealed pagination loop: waiting 30s, then re-opening the panel first.');
+                heal.push({ tab, kind: 'panel-reopen', waitMs: 30000 });
+                await page.waitForTimeout(30000);
                 await reopenPanel();
             }
             const hdr = (await readHeader()) ?? firstHeader!;
@@ -595,9 +646,15 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
     // above re-walks the same paging in the same breath and landed
     // on the identical shortfall three attempts in a row both
     // times, so recovery here first NAMES the shape
-    // (analyzeRouteDrift), then waits a short interval to break
-    // the phase, then re-captures ONLY the Routes tab - max 2
-    // rounds. A re-capture that stops being drift-shaped (a row
+    // (analyzeRouteDrift), then waits to break the phase, then
+    // re-captures ONLY the Routes tab - max 2 rounds. (v2,
+    // 2026-11-30: the flat 30s same-session re-capture reproduced
+    // the identical drift in both live tests - repair-log E
+    // follow-ups of 2026-11-30 11:39 - so the wait now escalates
+    // 30s then 90s and each round first re-enters the panel through
+    // reopenPanel(), the opening sequence verified at the top of
+    // this run, instead of re-capturing inside the same panel
+    // session.) A re-capture that stops being drift-shaped (a row
     // genuinely left the tab, say) is not chased: it falls through
     // to the self-check and is rejected exactly as before. This
     // layer only re-collects; the self-check is never relaxed and
@@ -608,10 +665,11 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
             const drift = analyzeRouteDrift(results['Routes'].text, expectedRoutes);
             if (!drift.isDrift)
                 break;
+            const waitMs = round === 1 ? 30000 : 90000;
             log(
                 `Page-drift recovery round ${round}: raw ${drift.rawRows} rows vs header ${expectedRoutes}, ` +
                     `${drift.distinctRegs} distinct, duplicated: ${drift.duplicateRegs.join(', ')}; ` +
-                    `waiting 30s, then re-capturing Routes only.`
+                    `waiting ${waitMs / 1000}s, then re-opening the panel and re-capturing Routes only.`
             );
             heal.push({
                 tab: 'Routes',
@@ -621,8 +679,10 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
                 distinctRegs: drift.distinctRegs,
                 duplicateRegs: drift.duplicateRegs,
                 expected: expectedRoutes,
+                waitMs,
             });
-            await page.waitForTimeout(30000);
+            await page.waitForTimeout(waitMs);
+            await reopenPanel();
             results['Routes'] = await captureVerified('Routes', 1);
         }
     }
