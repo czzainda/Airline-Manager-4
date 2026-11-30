@@ -1,0 +1,82 @@
+{
+  "takenAt": "2026-11-30T16:22:43.571Z",
+  "reasons": [
+    "closure: parsed 225 route rows, header says 226",
+    "closure: routes+pending+parked != fleet total 244"
+  ],
+  "header": {
+    "routes": 226,
+    "pending": 18,
+    "parked": 0,
+    "fleet": 244
+  },
+  "healing": [
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 226,
+      "count": 225,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 2,
+      "expected": 226,
+      "count": 225,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 3,
+      "expected": 226,
+      "count": 225,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "page-drift",
+      "round": 1,
+      "rawRows": 226,
+      "distinctRegs": 225,
+      "duplicateRegs": [
+        "B-143"
+      ],
+      "expected": 226
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 226,
+      "count": 225,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "page-drift",
+      "round": 2,
+      "rawRows": 226,
+      "distinctRegs": 225,
+      "duplicateRegs": [
+        "B-143"
+      ],
+      "expected": 226
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 226,
+      "count": 225,
+      "unparsed": 0
+    }
+  ],
+  "parsedCounts": {
+    "routes": 225,
+    "pending": 18,
+    "parked": 0
+  }
+}
