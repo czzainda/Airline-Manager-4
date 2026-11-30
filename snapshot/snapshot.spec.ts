@@ -38,9 +38,17 @@
 // "recognise the problem during collection and fix it on the spot"):
 // every tab is verified the moment it is captured (parsed count vs
 // its own fresh header, unparsed blocks == 0); a mismatch re-captures
-// THAT tab on the spot, max 3 attempts. Pagination that revisits an
-// already-seen page signature is treated as a loop and stops at
-// once. After all four tabs, the header is read once more and any
+// THAT tab on the spot, max 3 attempts. Two pagination failures
+// inside the Routes tab get targeted in-loop recoveries before
+// anything stops (added 2026-11-30 per the repair-log E entries of
+// 2026-11-28 and 2026-11-29): a pagination click that does not
+// change the page is retried once after a short wait, then
+// recovered by re-opening the tab and resuming from the breakpoint
+// start; a revisited page signature (pagination loop) is recovered
+// once the same way, and a loop even the resume cannot break sends
+// the next whole-tab re-capture in through a panel reopen. Only
+// when those are spent does pagination stop as before. After all
+// four tabs, the header is read once more and any
 // tab whose count moved during the run is re-captured (drift sweep,
 // max 2 attempts). A fourth healing shape sits between the per-tab
 // recapture and the sweeps: pagination drift WITHIN the Routes tab
@@ -224,6 +232,31 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
         });
     }
 
+    // Re-open the ROUTES panel through the exact sequence that
+    // opened it above (dismiss click, tile click, #departAll as the
+    // proof of "open"). Used by the pagination-loop recovery: a
+    // whole-tab Routes re-capture after a loop the in-loop resume
+    // could not break goes in through a fresh panel instead of
+    // re-walking the stuck one (repair-log E entry, 2026-11-29).
+    // Best effort by design - if the panel will not re-open, the
+    // capture still proceeds and the self-check remains the judge.
+    const reopenPanel = async (): Promise<boolean> => {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            await page.mouse.click(400, 20).catch(() => {});
+            await GeneralUtils.moveAndClick(
+                page,
+                page.locator('#mapRoutes').locator('img'),
+                30000
+            ).catch(() => {});
+            if (await panelOpen(15000)) {
+                log(`Panel reopen attempt ${attempt}: panel open (#departAll visible).`);
+                return true;
+            }
+            log(`Panel reopen attempt ${attempt}: not open.`);
+        }
+        return false;
+    };
+
     // --- Header counts from the tab buttons themselves. -------------
     const readHeader = async (): Promise<HeaderCounts | null> => {
         const headerText = await page.evaluate(() => {
@@ -285,6 +318,12 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
         return text;
     };
 
+    // Set by collectTab when a Routes capture stops on a pagination
+    // loop that the in-loop resume could not break; read by
+    // captureVerified, which then sends the next whole-tab Routes
+    // re-capture in through a panel reopen (reopenPanel above).
+    let routesLoopUnhealed = false;
+
     const collectTab = async (tab: string, expected: number): Promise<string[]> => {
         const shapeBefore = rowShape(await containerText());
         const btn = page.locator('.listBtns', { hasText: tab }).first();
@@ -304,27 +343,16 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
         const seenRegs = new Set<string>();
         const visitedSigs = new Set<string>();
         let currentStart = 0;
-        for (let p = 0; p < 30; p++) {
-            const text = await waitSettled();
-            const sig = rowShape(text);
-            if (pages.length > 0 && visitedSigs.has(sig)) {
-                // A page signature we already collected: pagination
-                // is looping. Stop at once and let the caller's
-                // verify-and-recapture layer deal with it.
-                log(`Tab ${tab}: pagination loop detected (page signature ${sig} seen again); stopping.`);
-                heal.push({ tab, kind: 'pagination-loop', signature: sig, atPage: p + 1 });
-                break;
-            }
-            visitedSigs.add(sig);
-            pages.push(text);
-            for (const m of text.match(/^B-[0-9][0-9A-Za-z-]* - /gm) || [])
-                seenRegs.add(m.replace(/ - $/, ''));
-            if (expected > 0 && seenRegs.size >= expected)
-                break;
-            // Follow the smallest start GREATER than the current
-            // page's start; page >= 2 also links back to start=0,
-            // which is what trapped the first live run in a 1<->2 loop.
-            const nextStart = await page.evaluate((cur: number) => {
+
+        // Click the pagination link for the smallest start GREATER
+        // than cur and return that start (-1 when there is none).
+        // Page >= 2 also links back to start=0, which is what
+        // trapped the first live run in a 1<->2 loop - hence
+        // "greater than". (This is the click the paging loop below
+        // always used, factored out so the pagination recoveries
+        // can re-issue the exact same click.)
+        const clickNextStart = async (cur: number): Promise<number> =>
+            await page.evaluate((c: number) => {
                 const root = document.querySelector('#routesContainer');
                 if (!root)
                     return -1;
@@ -334,7 +362,7 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
                     if (m)
                         starts.push(parseInt(m[1], 10));
                 }
-                const next = starts.filter((s) => s > cur).sort((a, b) => a - b)[0];
+                const next = starts.filter((s) => s > c).sort((a, b) => a - b)[0];
                 if (next === undefined)
                     return -1;
                 const el = Array.from(root.querySelectorAll('[onclick]')).find((e) =>
@@ -344,23 +372,146 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
                     return -1;
                 (el as HTMLElement).click();
                 return next;
-            }, currentStart);
+            }, cur);
+
+        // Wait (up to ~9s, the budget the paging loop always used)
+        // for the container's row shape to move away from the given
+        // one after a pagination click.
+        const awaitPageChange = async (fromShape: string): Promise<boolean> => {
+            for (let s = 0; s < 30; s++) {
+                await page.waitForTimeout(300);
+                if (rowShape(await containerText()) !== fromShape)
+                    return true;
+            }
+            return false;
+        };
+
+        // Re-open this tab (its .listBtns button re-loads the list
+        // at start=0) and walk the pagination links forward WITHOUT
+        // collecting, until the list sits at targetStart again; the
+        // caller then resumes collecting from that breakpoint with
+        // pages / seenRegs / visitedSigs intact. Returns false when
+        // the walk cannot reach the breakpoint. Shared by the two
+        // Routes pagination recoveries below (did-not-change and
+        // pagination loop). The page-drift recovery further down
+        // does NOT use this helper: that layer waits 30s and
+        // re-captures the whole Routes tab via captureVerified,
+        // unchanged (2026-11-27, 30s x 2).
+        const reopenTabAndResume = async (targetStart: number): Promise<boolean> => {
+            const shapeNow = rowShape(await containerText());
+            const tabBtn = page.locator('.listBtns', { hasText: tab }).first();
+            await tabBtn.click({ timeout: 10000 }).catch((e) =>
+                log(`Tab ${tab} reopen click failed: ${String(e).slice(0, 120)}`)
+            );
+            for (let s = 0; s < 30; s++) {
+                await page.waitForTimeout(300);
+                if (rowShape(await containerText()) !== shapeNow)
+                    break;
+            }
+            await waitSettled();
+            let walkStart = 0;
+            while (walkStart < targetStart) {
+                const fromShape = rowShape(await containerText());
+                const clicked = await clickNextStart(walkStart);
+                if (clicked < 0 || clicked > targetStart)
+                    return false;
+                if (!(await awaitPageChange(fromShape)))
+                    return false;
+                walkStart = clicked;
+            }
+            return walkStart === targetStart;
+        };
+
+        // Did-not-change escalation, per start: stage 1 = the
+        // same-start retry is spent, stage 2 = the reopen+resume is
+        // spent; a start that still will not move after both stops
+        // the tab exactly as before.
+        const dncStage = new Map<number, number>();
+        // The pagination-loop resume is spent once per capture.
+        let loopResumed = false;
+        for (let p = 0; p < 30; p++) {
+            const text = await waitSettled();
+            const sig = rowShape(text);
+            if (pages.length > 0 && visitedSigs.has(sig)) {
+                // A page signature we already collected: pagination
+                // is looping.
+                if (tab === 'Routes' && !loopResumed) {
+                    // Routes loop recovery (repair-log E entry,
+                    // 2026-11-29): wait a short interval, re-open
+                    // the Routes tab and resume ONCE from the
+                    // breakpoint. currentStart is the start of the
+                    // page this loop kept us from reaching (it was
+                    // set when that page's link was clicked), and
+                    // the pages collected so far stay collected.
+                    loopResumed = true;
+                    log(`Tab ${tab}: pagination loop at signature ${sig}; waiting 5s, then re-opening the tab and resuming from start=${currentStart}.`);
+                    heal.push({ tab, kind: 'pagination-loop-resume', signature: sig, resumeStart: currentStart, atPage: p + 1 });
+                    await page.waitForTimeout(5000);
+                    if (await reopenTabAndResume(currentStart))
+                        continue;
+                    log(`Tab ${tab}: loop resume from start=${currentStart} did not reach the breakpoint.`);
+                }
+                // Stop and let the caller's verify-and-recapture
+                // layer deal with it. A Routes loop that even the
+                // resume could not break flags the next whole-tab
+                // re-capture to go in through a panel reopen.
+                log(`Tab ${tab}: pagination loop detected (page signature ${sig} seen again); stopping.`);
+                heal.push({ tab, kind: 'pagination-loop', signature: sig, atPage: p + 1 });
+                if (tab === 'Routes')
+                    routesLoopUnhealed = true;
+                break;
+            }
+            visitedSigs.add(sig);
+            pages.push(text);
+            for (const m of text.match(/^B-[0-9][0-9A-Za-z-]* - /gm) || [])
+                seenRegs.add(m.replace(/ - $/, ''));
+            if (expected > 0 && seenRegs.size >= expected)
+                break;
+            // Follow the smallest start GREATER than the current
+            // page's start (clickNextStart above).
+            const nextStart = await clickNextStart(currentStart);
             if (nextStart < 0)
                 break;
             const prevShape = rowShape(text);
-            let changed = false;
-            for (let s = 0; s < 30; s++) {
-                await page.waitForTimeout(300);
-                if (rowShape(await containerText()) !== prevShape) {
-                    changed = true;
-                    break;
-                }
+            if (await awaitPageChange(prevShape)) {
+                currentStart = nextStart;
+                continue;
             }
-            if (!changed) {
+            // The pagination click did not move the page.
+            if (tab !== 'Routes') {
                 log(`Tab ${tab}: pagination to start=${nextStart} did not change the page; stopping.`);
                 break;
             }
-            currentStart = nextStart;
+            // Routes did-not-change recovery (repair-log E entry,
+            // 2026-11-28): retry the same start once after a short
+            // wait; if it still will not move, re-open the Routes
+            // tab and resume from the breakpoint start. Both spent
+            // -> stopping, exactly as before.
+            const stage = dncStage.get(nextStart) ?? 0;
+            if (stage === 0) {
+                dncStage.set(nextStart, 1);
+                log(`Tab ${tab}: pagination to start=${nextStart} did not change the page; waiting 5s, then retrying that start once.`);
+                heal.push({ tab, kind: 'pagination-did-not-change-retry', start: nextStart, atPage: p + 1 });
+                await page.waitForTimeout(5000);
+                const retryStart = await clickNextStart(currentStart);
+                if (retryStart >= 0 && (await awaitPageChange(prevShape))) {
+                    currentStart = retryStart;
+                    continue;
+                }
+                log(`Tab ${tab}: retry of start=${nextStart} did not change the page either; escalating to tab reopen.`);
+            }
+            if (stage <= 1) {
+                dncStage.set(nextStart, 2);
+                log(`Tab ${tab}: re-opening the Routes tab and resuming from start=${nextStart}.`);
+                heal.push({ tab, kind: 'pagination-did-not-change-resume', start: nextStart, atPage: p + 1 });
+                if (await reopenTabAndResume(nextStart)) {
+                    currentStart = nextStart;
+                    continue;
+                }
+            }
+            log(`Tab ${tab}: pagination to start=${nextStart} did not change the page; stopping.`);
+            heal.push({ tab, kind: 'pagination-did-not-change', start: nextStart, atPage: p + 1 });
+            break;
         }
         log(`Tab ${tab}: ${pages.length} page(s) collected, ${seenRegs.size} unique aircraft seen.`);
         return pages;
@@ -397,6 +548,17 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
     const captureVerified = async (tab: string, maxAttempts: number): Promise<TabResult> => {
         let result: TabResult | null = null;
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            // A Routes capture that stopped on a pagination loop
+            // the in-loop resume could not break sends this
+            // whole-tab re-capture in through a panel reopen
+            // (repair-log E entry, 2026-11-29): re-walking the
+            // stuck panel state would land on the same loop.
+            if (tab === 'Routes' && routesLoopUnhealed) {
+                routesLoopUnhealed = false;
+                log('Routes re-capture after an unhealed pagination loop: re-opening the panel first.');
+                heal.push({ tab, kind: 'panel-reopen' });
+                await reopenPanel();
+            }
             const hdr = (await readHeader()) ?? firstHeader!;
             const expected = tabExpected(tab, hdr);
             const pages = await collectTab(tab, expected);
