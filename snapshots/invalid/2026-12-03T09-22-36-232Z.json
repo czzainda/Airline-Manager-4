@@ -1,0 +1,102 @@
+{
+  "takenAt": "2026-12-03T09:22:36.232Z",
+  "reasons": [
+    "closure: parsed 166 route rows, header says 230",
+    "closure: routes+pending+parked != fleet total 246"
+  ],
+  "header": {
+    "routes": 230,
+    "pending": 16,
+    "parked": 0,
+    "fleet": 246
+  },
+  "healing": [
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-0076|18",
+      "loopStart": 180,
+      "resumeStart": 160,
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-0076|18",
+      "atPage": 12
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 229,
+      "count": 165,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "panel-reopen",
+      "waitMs": 30000
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-0076|18",
+      "loopStart": 180,
+      "resumeStart": 160,
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-0076|18",
+      "atPage": 12
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 2,
+      "expected": 230,
+      "count": 166,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "panel-reopen",
+      "waitMs": 30000
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-0076|18",
+      "loopStart": 180,
+      "resumeStart": 160,
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-0076|18",
+      "atPage": 12
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 3,
+      "expected": 230,
+      "count": 166,
+      "unparsed": 0
+    },
+    {
+      "tab": "Pending",
+      "kind": "drift-sweep",
+      "was": 17,
+      "now": 16
+    }
+  ],
+  "parsedCounts": {
+    "routes": 166,
+    "pending": 16,
+    "parked": 0
+  }
+}
