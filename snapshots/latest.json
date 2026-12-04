@@ -1,236 +1,20 @@
 {
-  "takenAt": "2026-12-04T11:22:46.510Z",
+  "takenAt": "2026-12-04T12:22:42.166Z",
   "header": {
-    "routes": 221,
-    "pending": 26,
+    "routes": 218,
+    "pending": 29,
     "parked": 0,
     "fleet": 247
   },
   "routes": [
     {
-      "routeNo": "CL-149",
-      "origin": "EDDF",
-      "dest": "LMML",
-      "reg": "B-168",
-      "type": "MC-21-400",
-      "distanceKm": 1647,
-      "onboard": false
-    },
-    {
-      "routeNo": "CL-141",
-      "origin": "VTSF",
-      "dest": "VIDP",
-      "reg": "B-151",
-      "type": "MC-21-400",
-      "distanceKm": 3267,
-      "onboard": false
-    },
-    {
-      "routeNo": "CL-0056",
-      "origin": "VDPP",
-      "dest": "ZBAA",
-      "reg": "B-056",
-      "type": "MC-21-400",
-      "distanceKm": 3377,
-      "onboard": false
-    },
-    {
-      "routeNo": "CL-172",
+      "routeNo": "CL-128",
       "origin": "OMDB",
-      "dest": "FMMI",
-      "reg": "B-183",
-      "type": "A380-800",
-      "distanceKm": 4972,
+      "dest": "BKPR",
+      "reg": "B-133",
+      "type": "MC-21-400",
+      "distanceKm": 3670,
       "onboard": false
-    },
-    {
-      "routeNo": "CL-197",
-      "origin": "GFLL",
-      "dest": "EDDF",
-      "reg": "B-208",
-      "type": "A380-800",
-      "distanceKm": 5026,
-      "onboard": false
-    },
-    {
-      "routeNo": "CL-0038",
-      "origin": "ZBAA",
-      "dest": "VOMM",
-      "reg": "B-030-4",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0094",
-      "origin": "OMDB",
-      "dest": "VRMM",
-      "reg": "B-095",
-      "type": "A330-900neo",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-118",
-      "origin": "OJAQ",
-      "dest": "OMDB",
-      "reg": "B-123",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0049",
-      "origin": "ZBAA",
-      "dest": "ZPPP",
-      "reg": "B-042",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0076",
-      "origin": "RKSI",
-      "dest": "VMMC",
-      "reg": "B-062",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-171",
-      "origin": "UACC",
-      "dest": "EDDF",
-      "reg": "B-182",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-110",
-      "origin": "LLBG",
-      "dest": "OMDB",
-      "reg": "B-115",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0085",
-      "origin": "RKSI",
-      "dest": "VVNB",
-      "reg": "B-075",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0091",
-      "origin": "UACC",
-      "dest": "OMDB",
-      "reg": "B-092",
-      "type": "A330-900neo",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-159",
-      "origin": "GMME",
-      "dest": "EDDF",
-      "reg": "B-161",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0037",
-      "origin": "ZBAA",
-      "dest": "USSS",
-      "reg": "B-041",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-125",
-      "origin": "OMDB",
-      "dest": "LGAV",
-      "reg": "B-130",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-113",
-      "origin": "OMDB",
-      "dest": "VIDP",
-      "reg": "B-118",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0076",
-      "origin": "UAFM",
-      "dest": "RKSI",
-      "reg": "B-069",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-112",
-      "origin": "OAKB",
-      "dest": "OMDB",
-      "reg": "B-117",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0057",
-      "origin": "ZBAA",
-      "dest": "UAFM",
-      "reg": "B-057",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-122",
-      "origin": "UKLH",
-      "dest": "OMDB",
-      "reg": "B-127",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-189",
-      "origin": "LTAC",
-      "dest": "VIDP",
-      "reg": "B-200",
-      "type": "777-300ERSF",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0024",
-      "origin": "ZBAA",
-      "dest": "VABB",
-      "reg": "B-020-3",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0023",
-      "origin": "OPKC",
-      "dest": "ZBAA",
-      "reg": "B-020-2",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
     },
     {
       "routeNo": "CL-0076",
@@ -238,17 +22,8 @@
       "dest": "ZUUU",
       "reg": "B-066",
       "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-133",
-      "origin": "OMAA",
-      "dest": "VIDP",
-      "reg": "B-138",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
+      "distanceKm": 2205,
+      "onboard": false
     },
     {
       "routeNo": "CL-138",
@@ -256,8 +31,17 @@
       "dest": "VIDP",
       "reg": "B-143",
       "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
+      "distanceKm": 2278,
+      "onboard": false
+    },
+    {
+      "routeNo": "CL-133",
+      "origin": "OMAA",
+      "dest": "VIDP",
+      "reg": "B-138",
+      "type": "MC-21-400",
+      "distanceKm": 2278,
+      "onboard": false
     },
     {
       "routeNo": "CL-134",
@@ -265,8 +49,8 @@
       "dest": "VIDP",
       "reg": "B-139",
       "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
+      "distanceKm": 2338,
+      "onboard": false
     },
     {
       "routeNo": "CL-150",
@@ -274,8 +58,8 @@
       "dest": "EDDF",
       "reg": "B-160",
       "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
+      "distanceKm": 1816,
+      "onboard": false
     },
     {
       "routeNo": "CL-117",
@@ -283,8 +67,8 @@
       "dest": "OMDB",
       "reg": "B-122",
       "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
+      "distanceKm": 2365,
+      "onboard": false
     },
     {
       "routeNo": "CL-138",
@@ -292,8 +76,8 @@
       "dest": "VIDP",
       "reg": "B-145",
       "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
+      "distanceKm": 2396,
+      "onboard": false
     },
     {
       "routeNo": "CL-164",
@@ -301,8 +85,8 @@
       "dest": "LTBA",
       "reg": "B-175",
       "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
+      "distanceKm": 1863,
+      "onboard": false
     },
     {
       "routeNo": "CL-157",
@@ -310,8 +94,8 @@
       "dest": "LPPT",
       "reg": "B-165",
       "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
+      "distanceKm": 1874,
+      "onboard": false
     },
     {
       "routeNo": "CL-0047",
@@ -319,8 +103,8 @@
       "dest": "ZBAA",
       "reg": "B-044",
       "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
+      "distanceKm": 1882,
+      "onboard": false
     },
     {
       "routeNo": "CL-124",
@@ -575,20 +359,20 @@
       "onboard": true
     },
     {
-      "routeNo": "CL-245",
-      "origin": "EGLL",
-      "dest": "KOAK",
-      "reg": "B-277",
-      "type": "A380-800",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
       "routeNo": "CL-0087",
       "origin": "RKSI",
       "dest": "VIBN",
       "reg": "B-082",
       "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-245",
+      "origin": "EGLL",
+      "dest": "KOAK",
+      "reg": "B-277",
+      "type": "A380-800",
       "distanceKm": 0,
       "onboard": true
     },
@@ -633,6 +417,15 @@
       "origin": "OMDB",
       "dest": "UTTT",
       "reg": "B-128",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-149",
+      "origin": "LMML",
+      "dest": "EDDF",
+      "reg": "B-168",
       "type": "MC-21-400",
       "distanceKm": 0,
       "onboard": true
@@ -899,6 +692,15 @@
       "onboard": true
     },
     {
+      "routeNo": "CL-118",
+      "origin": "OMDB",
+      "dest": "OJAQ",
+      "reg": "B-123",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
       "routeNo": "CL-136",
       "origin": "OBBI",
       "dest": "VIDP",
@@ -926,6 +728,15 @@
       "onboard": true
     },
     {
+      "routeNo": "CL-0049",
+      "origin": "ZPPP",
+      "dest": "ZBAA",
+      "reg": "B-042",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
       "routeNo": "CL-211",
       "origin": "EDDF",
       "dest": "VOPB",
@@ -935,11 +746,29 @@
       "onboard": true
     },
     {
+      "routeNo": "CL-0076",
+      "origin": "VMMC",
+      "dest": "RKSI",
+      "reg": "B-062",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
       "routeNo": "CL-0093",
       "origin": "OMDB",
       "dest": "ZPPP",
       "reg": "B-094",
       "type": "A330-900neo",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-110",
+      "origin": "OMDB",
+      "dest": "LLBG",
+      "reg": "B-115",
+      "type": "MC-21-400",
       "distanceKm": 0,
       "onboard": true
     },
@@ -980,6 +809,15 @@
       "onboard": true
     },
     {
+      "routeNo": "CL-159",
+      "origin": "EDDF",
+      "dest": "GMME",
+      "reg": "B-161",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
       "routeNo": "CL-170",
       "origin": "LTCP",
       "dest": "EDDF",
@@ -1003,6 +841,15 @@
       "dest": "YSSY",
       "reg": "B-238",
       "type": "A380-800",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-112",
+      "origin": "OMDB",
+      "dest": "OAKB",
+      "reg": "B-117",
+      "type": "MC-21-400",
       "distanceKm": 0,
       "onboard": true
     },
@@ -1092,15 +939,6 @@
       "origin": "UACC",
       "dest": "ZBAA",
       "reg": "B-020-7",
-      "type": "MC-21-400",
-      "distanceKm": 0,
-      "onboard": true
-    },
-    {
-      "routeNo": "CL-0076",
-      "origin": "RKSI",
-      "dest": "PGSN",
-      "reg": "B-067",
       "type": "MC-21-400",
       "distanceKm": 0,
       "onboard": true
@@ -1236,6 +1074,15 @@
       "origin": "GCTS",
       "dest": "EDDF",
       "reg": "B-174",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-0085",
+      "origin": "VVNB",
+      "dest": "RKSI",
+      "reg": "B-075",
       "type": "MC-21-400",
       "distanceKm": 0,
       "onboard": true
@@ -1457,6 +1304,24 @@
       "onboard": true
     },
     {
+      "routeNo": "CL-141",
+      "origin": "VIDP",
+      "dest": "VTSF",
+      "reg": "B-151",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-125",
+      "origin": "LGAV",
+      "dest": "OMDB",
+      "reg": "B-130",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
       "routeNo": "CL-246",
       "origin": "VIDP",
       "dest": "KMCO",
@@ -1601,6 +1466,15 @@
       "onboard": true
     },
     {
+      "routeNo": "CL-0057",
+      "origin": "UAFM",
+      "dest": "ZBAA",
+      "reg": "B-057",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
       "routeNo": "CL-196",
       "origin": "VIDP",
       "dest": "FZAA",
@@ -1615,6 +1489,15 @@
       "dest": "OMDB",
       "reg": "B-201",
       "type": "777-300ERSF",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-122",
+      "origin": "OMDB",
+      "dest": "UKLH",
+      "reg": "B-127",
+      "type": "MC-21-400",
       "distanceKm": 0,
       "onboard": true
     },
@@ -1637,6 +1520,15 @@
       "onboard": true
     },
     {
+      "routeNo": "CL-171",
+      "origin": "EDDF",
+      "dest": "UACC",
+      "reg": "B-182",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
       "routeNo": "CL-206",
       "origin": "HBBA",
       "dest": "VIDP",
@@ -1655,11 +1547,38 @@
       "onboard": true
     },
     {
+      "routeNo": "CL-0091",
+      "origin": "OMDB",
+      "dest": "UACC",
+      "reg": "B-092",
+      "type": "A330-900neo",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-0076",
+      "origin": "RKSI",
+      "dest": "UAFM",
+      "reg": "B-069",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
       "routeNo": "CL-187",
       "origin": "ZBAA",
       "dest": "OMAA",
       "reg": "B-198",
       "type": "777-300ERSF",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-0038",
+      "origin": "VOMM",
+      "dest": "ZBAA",
+      "reg": "B-030-4",
+      "type": "MC-21-400",
       "distanceKm": 0,
       "onboard": true
     },
@@ -1687,6 +1606,15 @@
       "dest": "SBGR",
       "reg": "B-240",
       "type": "A380-800",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-106",
+      "origin": "RKSI",
+      "dest": "WMKA",
+      "reg": "B-111",
+      "type": "MC-21-400",
       "distanceKm": 0,
       "onboard": true
     },
@@ -1727,11 +1655,38 @@
       "onboard": true
     },
     {
+      "routeNo": "CL-189",
+      "origin": "VIDP",
+      "dest": "LTAC",
+      "reg": "B-200",
+      "type": "777-300ERSF",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-0024",
+      "origin": "VABB",
+      "dest": "ZBAA",
+      "reg": "B-020-3",
+      "type": "MC-21-400",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
       "routeNo": "CL-235",
       "origin": "HRYR",
       "dest": "SBGR",
       "reg": "B-255",
       "type": "A380-800",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-0023",
+      "origin": "ZBAA",
+      "dest": "OPKC",
+      "reg": "B-020-2",
+      "type": "MC-21-400",
       "distanceKm": 0,
       "onboard": true
     },
@@ -1768,6 +1723,24 @@
       "dest": "ZBAA",
       "reg": "B-047",
       "type": "B747SP",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-199",
+      "origin": "GFLL",
+      "dest": "EGLL",
+      "reg": "B-210",
+      "type": "A380-800",
+      "distanceKm": 0,
+      "onboard": true
+    },
+    {
+      "routeNo": "CL-197",
+      "origin": "EDDF",
+      "dest": "GFLL",
+      "reg": "B-208",
+      "type": "A380-800",
       "distanceKm": 0,
       "onboard": true
     },
@@ -2003,182 +1976,203 @@
       "reg": "B-268",
       "location": "Seoul Incheon, South Korea",
       "kind": "maintenance",
-      "etaText": "10:00:23"
+      "etaText": "08:59:36"
     },
     {
       "type": "A380-800",
       "reg": "B-250",
       "location": "Dubai, United Arab Emirates",
       "kind": "maintenance",
-      "etaText": "1d 10:04:27"
+      "etaText": "1d 09:03:40"
     },
     {
       "type": "A380-800",
       "reg": "B-247",
       "location": "Seoul Incheon, South Korea",
       "kind": "maintenance",
-      "etaText": "1d 09:37:29"
+      "etaText": "1d 08:36:42"
     },
     {
       "type": "A380-800",
       "reg": "B-246",
       "location": "São Paulo Guarulhos, Brazil",
       "kind": "maintenance",
-      "etaText": "1d 00:46:03"
+      "etaText": "23:45:16"
     },
     {
       "type": "A380-800",
       "reg": "B-245",
       "location": "Paris Charles de Gaulle, France",
       "kind": "maintenance",
-      "etaText": "03:09:09"
+      "etaText": "02:08:22"
     },
     {
       "type": "A380-800",
       "reg": "B-228",
       "location": "Munich, Germany",
       "kind": "maintenance",
-      "etaText": "02:50:12"
+      "etaText": "01:49:25"
     },
     {
       "type": "A380-800",
       "reg": "B-222",
       "location": "Apia, Samoa",
       "kind": "maintenance",
-      "etaText": "02:55:28"
+      "etaText": "01:54:41"
     },
     {
       "type": "A380-800",
       "reg": "B-218",
       "location": "Antananarivo, Madagascar",
       "kind": "maintenance",
-      "etaText": "03:55:08"
+      "etaText": "02:54:21"
     },
     {
       "type": "A380-800",
       "reg": "B-215",
       "location": "Dubai, United Arab Emirates",
       "kind": "maintenance",
-      "etaText": "08:03:25"
+      "etaText": "07:02:38"
     },
     {
       "type": "A380-800",
       "reg": "B-214",
       "location": "Frankfurt intl, Germany",
       "kind": "maintenance",
-      "etaText": "14:31:56"
+      "etaText": "13:31:09"
     },
     {
       "type": "A380-800",
       "reg": "B-213",
       "location": "New Delhi, India",
       "kind": "maintenance",
-      "etaText": "1d 06:05:44"
+      "etaText": "1d 05:04:57"
     },
     {
       "type": "A380-800",
       "reg": "B-212",
       "location": "Seoul Incheon, South Korea",
       "kind": "maintenance",
-      "etaText": "21:10:32"
-    },
-    {
-      "type": "A380-800",
-      "reg": "B-210",
-      "location": "Freetown, Sierra Leone",
-      "kind": "maintenance",
-      "etaText": "00:07:39"
+      "etaText": "20:09:45"
     },
     {
       "type": "777-300ERSF",
       "reg": "B-203",
       "location": "Frankfurt intl, Germany",
       "kind": "maintenance",
-      "etaText": "04:19:28"
+      "etaText": "03:18:41"
     },
     {
       "type": "777-300ERSF",
       "reg": "B-191",
       "location": "Frankfurt intl, Germany",
       "kind": "maintenance",
-      "etaText": "11:09:10"
+      "etaText": "10:08:23"
+    },
+    {
+      "type": "A380-800",
+      "reg": "B-183",
+      "location": "Dubai, United Arab Emirates",
+      "kind": "maintenance",
+      "etaText": "1d 17:22:02"
     },
     {
       "type": "MC-21-400",
       "reg": "B-166",
       "location": "Frankfurt intl, Germany",
       "kind": "maintenance",
-      "etaText": "02:24:26"
+      "etaText": "01:23:39"
     },
     {
       "type": "MC-21-400",
-      "reg": "B-133",
-      "location": "Prishtina, Kosovo",
+      "reg": "B-118",
+      "location": "Dubai, United Arab Emirates",
       "kind": "maintenance",
-      "etaText": "00:52:23"
-    },
-    {
-      "type": "MC-21-400",
-      "reg": "B-111",
-      "location": "Seoul Incheon, South Korea",
-      "kind": "maintenance",
-      "etaText": "00:30:25"
+      "etaText": "01:30:44"
     },
     {
       "type": "A330-900neo",
       "reg": "B-0102",
       "location": "Dubai, United Arab Emirates",
       "kind": "maintenance",
-      "etaText": "05:19:38"
+      "etaText": "04:18:51"
     },
     {
       "type": "A330-900neo",
       "reg": "B-0101",
       "location": "Dubai, United Arab Emirates",
       "kind": "maintenance",
-      "etaText": "17:57:15"
+      "etaText": "16:56:28"
     },
     {
       "type": "A330-900neo",
       "reg": "B-099",
       "location": "Dubai, United Arab Emirates",
       "kind": "maintenance",
-      "etaText": "02:12:13"
+      "etaText": "01:11:26"
     },
     {
       "type": "A330-900neo",
       "reg": "B-097",
       "location": "Dubai, United Arab Emirates",
       "kind": "maintenance",
-      "etaText": "06:24:25"
+      "etaText": "05:23:38"
+    },
+    {
+      "type": "A330-900neo",
+      "reg": "B-095",
+      "location": "Dubai, United Arab Emirates",
+      "kind": "maintenance",
+      "etaText": "03:19:23"
     },
     {
       "type": "MC-21-400",
       "reg": "B-079",
       "location": "Beijing Capital, China",
       "kind": "maintenance",
-      "etaText": "04:09:46"
+      "etaText": "03:08:59"
+    },
+    {
+      "type": "MC-21-400",
+      "reg": "B-067",
+      "location": "Saipan Island, Northern Mariana Islands",
+      "kind": "maintenance",
+      "etaText": "01:51:56"
     },
     {
       "type": "B747SP",
       "reg": "B-052",
       "location": "Beijing Capital, China",
       "kind": "maintenance",
-      "etaText": "04:29:49"
+      "etaText": "03:29:02"
+    },
+    {
+      "type": "MC-21-400",
+      "reg": "B-056",
+      "location": "Phnom Penh, Cambodia",
+      "kind": "maintenance",
+      "etaText": "02:35:51"
+    },
+    {
+      "type": "MC-21-400",
+      "reg": "B-041",
+      "location": "Beijing Capital, China",
+      "kind": "maintenance",
+      "etaText": "03:30:17"
     },
     {
       "type": "MC-21-400",
       "reg": "B-017",
       "location": "Islamabad, Pakistan",
       "kind": "maintenance",
-      "etaText": "02:35:55"
+      "etaText": "01:35:08"
     },
     {
       "type": "MC-21-400",
       "reg": "B-020-10",
       "location": "Beijing Capital, China",
       "kind": "maintenance",
-      "etaText": "02:29:56"
+      "etaText": "01:29:09"
     }
   ],
   "parked": [],
