@@ -1,0 +1,112 @@
+{
+  "takenAt": "2026-12-04T23:22:28.341Z",
+  "reasons": [
+    "closure: parsed 218 route rows, header says 219",
+    "closure: routes+pending+parked != fleet total 248"
+  ],
+  "header": {
+    "routes": 219,
+    "pending": 28,
+    "parked": 1,
+    "fleet": 248
+  },
+  "healing": [
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 218,
+      "count": 217,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 2,
+      "expected": 218,
+      "count": 217,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 3,
+      "expected": 218,
+      "count": 217,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "page-drift",
+      "round": 1,
+      "rawRows": 218,
+      "distinctRegs": 217,
+      "duplicateRegs": [
+        "B-282"
+      ],
+      "expected": 218,
+      "waitMs": 30000
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 218,
+      "count": 217,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "page-drift",
+      "round": 2,
+      "rawRows": 218,
+      "distinctRegs": 217,
+      "duplicateRegs": [
+        "B-282"
+      ],
+      "expected": 218,
+      "waitMs": 90000
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 218,
+      "count": 217,
+      "unparsed": 0
+    },
+    {
+      "tab": "Pending",
+      "kind": "drift-sweep",
+      "was": 29,
+      "now": 28
+    },
+    {
+      "tab": "Routes",
+      "kind": "drift-sweep",
+      "was": 218,
+      "now": 219
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 219,
+      "count": 218,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 2,
+      "expected": 219,
+      "count": 218,
+      "unparsed": 0
+    }
+  ],
+  "parsedCounts": {
+    "routes": 218,
+    "pending": 28,
+    "parked": 1
+  }
+}
