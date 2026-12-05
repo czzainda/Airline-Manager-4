@@ -63,7 +63,25 @@
 // Routes-only re-capture, max 2 rounds (added 2026-11-27 per the
 // repair-log E entry of 2026-11-26; v2 2026-11-30: the wait
 // escalates 30s then 90s and each round re-enters the panel through
-// reopenPanel() before the re-capture). Counts can sit still while an aircraft crosses
+// reopenPanel() before the re-capture).
+//
+// Phase-shift union (v3, 2026-12-05): a Routes click walk that ends
+// short of its header - drift-shaped, or stopped on a pagination
+// loop the resume could not break - first gets an immediate second
+// pass at a half-page phase shift INSIDE collectTab: pages are
+// loaded at start=10,30,50,... by calling the game's own Ajax()
+// (the pagination links' own request, issued directly instead of
+// via a click), and the two passes are merged by registration. The
+// row the first pass skipped sits behind one of its page
+// boundaries and mid-page in the shifted pass, so the union can
+// close where same-phase re-capture provably could not; the
+// wait-and-reopen recovery above stays on as the fallback for a
+// union that does not close. The netprobe of 2026-12-05 verified
+// live that the server honours arbitrary start offsets (start=10
+// returned its own page, whose next link offered start=30) and
+// that the Ajax call needs no headers beyond jQuery defaults.
+//
+// Counts can sit still while an aircraft crosses
 // tabs mid-run, so an identity sweep follows: a registration found
 // in two tabs at once re-captures the earlier-captured tab (max 2
 // sweeps; added 2026-11-20, run 44794576556). Every correction is
@@ -395,6 +413,53 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
             return false;
         };
 
+        // Load one Routes page by calling the game's own Ajax()
+        // directly (v3, 2026-12-05). The pagination links' onclick
+        // is Ajax('routes.php?start=N&sort=','routeAction',this);
+        // invoking the same function with the same arguments from
+        // page.evaluate issues the identical request - same target,
+        // same jQuery behaviour (default headers, cache-busting
+        // parameter) - without depending on a click landing or on
+        // a Next link being offered at all, and at ANY start
+        // offset, including the half-page offsets no link offers.
+        // The fifth argument (true) is used inside Ajax only to
+        // bypass the game's intro guard; it changes nothing about
+        // the request. The response lands in the panel exactly as
+        // a click's would, so the usual signature wait + settle +
+        // container read apply unchanged. Returns the settled page
+        // text, or null when Ajax is unavailable, the page
+        // signature never changes, or the loaded page parses to
+        // zero route rows - the caller then falls back to the
+        // click-based recoveries, never to a guessed page.
+        const loadRoutesPageViaAjax = async (start: number): Promise<string | null> => {
+            const fromShape = rowShape(await containerText());
+            const fired = await page
+                .evaluate((s: number) => {
+                    const w = window as unknown as {
+                        Ajax?: (
+                            url: string,
+                            target: string,
+                            el: unknown,
+                            fb: boolean,
+                            a: boolean
+                        ) => void;
+                    };
+                    if (typeof w.Ajax !== 'function')
+                        return false;
+                    w.Ajax('routes.php?start=' + s + '&sort=', 'routeAction', null, false, true);
+                    return true;
+                }, start)
+                .catch(() => false);
+            if (!fired)
+                return null;
+            if (!(await awaitPageChange(fromShape)))
+                return null;
+            const text = await waitSettled();
+            if (parseRoutes(text).length === 0)
+                return null;
+            return text;
+        };
+
         // Re-open this tab (its .listBtns button re-loads the list
         // at start=0) and walk the pagination links forward WITHOUT
         // collecting, until the list sits at targetStart again; the
@@ -557,6 +622,83 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
             log(`Tab ${tab}: pagination to start=${nextStart} did not change the page; stopping.`);
             heal.push({ tab, kind: 'pagination-did-not-change', start: nextStart, atPage: p + 1 });
             break;
+        }
+        // Phase-shift union (v3, 2026-12-05): a Routes walk that
+        // ends short of the header - pagination drift (a boundary
+        // row read twice, the row behind it never served in this
+        // pass) or a pagination loop the in-loop resume could not
+        // break - gets ONE immediate second pass at a half-page
+        // phase shift before any outer recovery runs. The second
+        // pass loads start=10,30,50,... through the game's own
+        // Ajax() (loadRoutesPageViaAjax above), so its page
+        // boundaries sit 10 rows away from the click walk's: the
+        // row the first pass skipped behind its boundary duplicate
+        // is mid-page here and is served, and a signature loop
+        // cannot recur because no Next link is followed. The two
+        // passes are merged by REGISTRATION (the verified unique
+        // key): when the union holds the header's full distinct
+        // count with zero unparsed blocks across the merged text,
+        // the offset pages join the capture and the walk is
+        // accepted on the spot. If any offset page fails to load,
+        // or the union still does not close, NOTHING is merged -
+        // the capture returns exactly what the click walk
+        // collected and the existing verify / recapture /
+        // wait-and-reopen recoveries run unchanged. A walk that
+        // collected nothing has no first pass to union with and
+        // skips straight to those recoveries. Normal walks (the
+        // distinct count reaches the header) never enter here and
+        // issue no extra request.
+        if (tab === 'Routes' && expected > 0 && pages.length > 0 && seenRegs.size < expected) {
+            const firstRows = parseRoutes(pages.join('\n=== PAGE BREAK ===\n'));
+            const unionRegs = new Set<string>(firstRows.map((r) => r.reg));
+            const secondRegs = new Set<string>();
+            const offsetPages: string[] = [];
+            let ajaxFailed = false;
+            for (let start = 10; start < expected && unionRegs.size < expected; start += 20) {
+                const offsetText = await loadRoutesPageViaAjax(start);
+                if (offsetText === null) {
+                    ajaxFailed = true;
+                    break;
+                }
+                offsetPages.push(offsetText);
+                for (const r of parseRoutes(offsetText)) {
+                    secondRegs.add(r.reg);
+                    unionRegs.add(r.reg);
+                }
+            }
+            const mergedUnparsed = countUnparsedRouteLines(
+                pages.concat(offsetPages).join('\n=== PAGE BREAK ===\n')
+            );
+            if (!ajaxFailed && unionRegs.size === expected && mergedUnparsed === 0) {
+                heal.push({
+                    tab,
+                    kind: 'page-drift-phase-union',
+                    firstDistinct: firstRows.length,
+                    secondDistinct: secondRegs.size,
+                    unionDistinct: unionRegs.size,
+                    expected,
+                    offsetPages: offsetPages.length,
+                });
+                log(
+                    `Tab ${tab}: phase-shift union closed the shortfall: first pass ${firstRows.length} distinct, ` +
+                        `offset pass ${secondRegs.size} distinct, union ${unionRegs.size}/${expected}, unparsed 0.`
+                );
+                pages.push(...offsetPages);
+                for (const reg of unionRegs)
+                    seenRegs.add(reg);
+                // Healed by the union, so a loop that stopped this
+                // walk is no longer unhealed: the next whole-tab
+                // re-capture (if the sweeps call for one) does not
+                // need the wait + panel-reopen detour the flag
+                // would otherwise impose on it.
+                routesLoopUnhealed = false;
+            } else {
+                log(
+                    `Tab ${tab}: phase-shift union did not close (union ${unionRegs.size}/${expected}, ` +
+                        `unparsed ${mergedUnparsed}${ajaxFailed ? ', an offset page failed to load' : ''}); ` +
+                        `leaving the capture to the standard recoveries.`
+                );
+            }
         }
         log(`Tab ${tab}: ${pages.length} page(s) collected, ${seenRegs.size} unique aircraft seen.`);
         return pages;
