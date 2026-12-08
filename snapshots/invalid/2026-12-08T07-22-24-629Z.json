@@ -1,0 +1,32 @@
+{
+  "takenAt": "2026-12-08T07:22:24.629Z",
+  "reasons": [
+    "closure: routes+pending+parked != fleet total 250",
+    "closure: fleet-by-type sum 251 != fleet total 250"
+  ],
+  "header": {
+    "routes": 228,
+    "pending": 23,
+    "parked": 0,
+    "fleet": 250
+  },
+  "healing": [
+    {
+      "tab": "Pending",
+      "kind": "drift-sweep",
+      "was": 22,
+      "now": 23
+    },
+    {
+      "tab": "Fleet",
+      "kind": "drift-sweep",
+      "was": 250,
+      "now": 251
+    }
+  ],
+  "parsedCounts": {
+    "routes": 228,
+    "pending": 23,
+    "parked": 0
+  }
+}
