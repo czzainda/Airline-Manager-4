@@ -37,6 +37,14 @@
 //                         committed raw text - the first capture ever
 //                         with a parked aircraft; before that only the
 //                         count-0 empty state above had been seen)
+//   Parked freighter:     "Boeing 777-300ERSF" / "241,015 Lbs" /
+//                         "B-295" / "Dubai, United Arab Emirates" /
+//                         "Large load: 133,523 Lbs" /
+//                         "Heavy load: 121,953 Lbs" / "Route" /
+//                         "Details"  (verified 2026-12-09 from the
+//                         committed raw text of the round taken
+//                         2026-12-09T14:22:34Z - the weight line is the
+//                         block anchor, there is no seats line)
 //
 // Self-check (must ALL pass, otherwise the snapshot is invalid and
 // latest.json is left untouched):
@@ -283,19 +291,28 @@ export function countUnparsedPendingLines(panelText: string): number {
 // Parked rows, anchored on the seats line (see header comment for the
 // verified block shape): the line directly above the seats line is the
 // aircraft type, the first registration-shaped line below it is the
-// aircraft. A parked freighter may render a capacity line instead of
-// a seats line, so that anchors a block too. The count-0 empty state
-// has neither anchor and parses to []. Before 2026-11-19 the spec
-// guessed a pending-style "Type, REG" regex for this tab; run
-// 44656179369 captured the real format and the closure check rightly
-// rejected that run's snapshot until this parser existed.
+// aircraft. A parked freighter renders a bare weight line instead
+// ("241,015 Lbs", verified 2026-12-09 from the committed raw text of
+// the round taken 2026-12-09T14:22:34Z: B-295, a 777-300ERSF parked
+// at Dubai), so that anchors a block too, as does any line mentioning
+// Capacity. Before the Lbs anchor existed, a parked freighter parsed
+// to 0 rows and the closure check rightly rejected the snapshot.
+// The count-0 empty state has no anchor and parses to []. Before
+// 2026-11-19 the spec guessed a pending-style "Type, REG" regex for
+// this tab; run 44656179369 captured the real format and the closure
+// check rightly rejected that run's snapshot until this parser
+// existed.
 export function parseParked(panelText: string): { reg: string; type: string }[] {
     const ls = lines(panelText);
     const rows: { reg: string; type: string }[] = [];
     const seen = new Set<string>();
     const regLine = new RegExp('^(' + REG + ')$');
     for (let i = 0; i < ls.length; i++) {
-        if (!/^\d[\d,]*\s+Seats$/.test(ls[i]) && !/Capacity/i.test(ls[i]))
+        if (
+            !/^\d[\d,]*\s+Seats$/.test(ls[i]) &&
+            !/^\d[\d,]*\s+Lbs$/.test(ls[i]) &&
+            !/Capacity/i.test(ls[i])
+        )
             continue;
         const type = cleanAircraftType(ls[i - 1] || '');
         if (!type)
