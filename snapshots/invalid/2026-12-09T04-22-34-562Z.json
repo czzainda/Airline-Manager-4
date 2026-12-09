@@ -1,0 +1,53 @@
+{
+  "takenAt": "2026-12-09T04:22:34.562Z",
+  "reasons": [
+    "closure: parsed 0 parked rows, header says 2",
+    "closure: routes+pending+parked != fleet total 253"
+  ],
+  "header": {
+    "routes": 234,
+    "pending": 17,
+    "parked": 2,
+    "fleet": 253
+  },
+  "healing": [
+    {
+      "tab": "Parked",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 2,
+      "count": 0,
+      "unparsed": 0
+    },
+    {
+      "tab": "Parked",
+      "kind": "recapture",
+      "attempt": 2,
+      "expected": 2,
+      "count": 0,
+      "unparsed": 0
+    },
+    {
+      "tab": "Parked",
+      "kind": "recapture",
+      "attempt": 3,
+      "expected": 2,
+      "count": 0,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "page-drift-phase-union",
+      "firstDistinct": 233,
+      "secondDistinct": 57,
+      "unionDistinct": 234,
+      "expected": 234,
+      "offsetPages": 3
+    }
+  ],
+  "parsedCounts": {
+    "routes": 234,
+    "pending": 17,
+    "parked": 0
+  }
+}
