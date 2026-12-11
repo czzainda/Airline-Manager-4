@@ -1,0 +1,102 @@
+{
+  "takenAt": "2026-12-11T00:22:38.892Z",
+  "reasons": [
+    "closure: parsed 123 route rows, header says 237",
+    "closure: routes+pending+parked != fleet total 261"
+  ],
+  "header": {
+    "routes": 237,
+    "pending": 24,
+    "parked": 0,
+    "fleet": 261
+  },
+  "healing": [
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-231|18",
+      "loopStart": 140,
+      "resumeStart": 120,
+      "atPage": 8
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-231|18",
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 236,
+      "count": 123,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "panel-reopen",
+      "waitMs": 30000
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-231|18",
+      "loopStart": 140,
+      "resumeStart": 120,
+      "atPage": 8
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-231|18",
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 2,
+      "expected": 237,
+      "count": 123,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "panel-reopen",
+      "waitMs": 30000
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-231|18",
+      "loopStart": 140,
+      "resumeStart": 120,
+      "atPage": 8
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-231|18",
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 3,
+      "expected": 237,
+      "count": 123,
+      "unparsed": 0
+    },
+    {
+      "tab": "Pending",
+      "kind": "drift-sweep",
+      "was": 25,
+      "now": 24
+    }
+  ],
+  "parsedCounts": {
+    "routes": 123,
+    "pending": 24,
+    "parked": 0
+  }
+}
