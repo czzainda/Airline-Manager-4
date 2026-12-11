@@ -161,7 +161,11 @@ function log(msg: string) {
 }
 
 test('Fleet snapshot (read-only)', async ({ page }) => {
-    test.setTimeout(780000);
+    // 30 min: the delayed re-capture below (v4, 2026-12-11) can add
+    // a 600s wait plus a full Routes re-capture on top of a bad
+    // round's ~7 min of in-round healing; the snapshot job's own
+    // timeout in snapshot.yml is 40 min to hold the same envelope.
+    test.setTimeout(1800000);
 
     const state: SnapState =
         readJson<SnapState>(path.join(SNAP_DIR, 'state.json')) ?? {
@@ -827,6 +831,41 @@ test('Fleet snapshot (read-only)', async ({ page }) => {
             await reopenPanel();
             results['Routes'] = await captureVerified('Routes', 1);
         }
+    }
+
+    // Delayed re-capture (v4, 2026-12-11): the "phantom absence"
+    // family - a block of route rows the server simply never emits
+    // for the whole round, so no paging strategy can close the gap
+    // (v3 phase-shift union reached 205/229 on 2026-12-09, 229/237
+    // on 2026-12-10 and again 229/237 on 2026-12-11; the missing
+    // rows were absent from every page and every offset). Five
+    // occurrences in six days, each spanning at least the ~7 min a
+    // bad round already spends on in-round healing, and the next
+    // hourly round always closed - so the gap is time-bounded
+    // somewhere between one round's healing span and one hour.
+    // When Routes is STILL short after every in-round recovery,
+    // wait 600s to let the episode pass, then re-capture Routes
+    // once through the full verified path. One shot only: a capture
+    // that is still short afterwards falls through to the sweeps
+    // and the self-check exactly as before - this layer only
+    // re-reads the game later, it never relaxes a check.
+    if (!results['Routes'].ok) {
+        const short = results['Routes'];
+        const expectedNow = tabExpected('Routes', short.header);
+        log(
+            `Delayed re-capture: Routes still short (${short.count}/${expectedNow}) after all in-round healing; ` +
+                `waiting 600s for the server-side gap to pass, then re-opening the panel and re-capturing Routes once.`
+        );
+        heal.push({
+            tab: 'Routes',
+            kind: 'delayed-recapture',
+            waitMs: 600000,
+            expected: expectedNow,
+            count: short.count,
+        });
+        await page.waitForTimeout(600000);
+        await reopenPanel();
+        results['Routes'] = await captureVerified('Routes', 1);
     }
 
     // Drift sweep: one more header read; any tab whose count moved
