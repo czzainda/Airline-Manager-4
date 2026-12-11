@@ -34,7 +34,10 @@ concurrency:
 
 jobs:
   snapshot:
-    timeout-minutes: 20
+    # 40 min (raised from 20 on 2026-12-11): the collector's delayed
+    # re-capture (v4) can add a 600s wait plus a full Routes
+    # re-capture to a bad round; the test timeout is 30 min.
+    timeout-minutes: 40
     runs-on: ubuntu-22.04
     permissions:
       contents: write
