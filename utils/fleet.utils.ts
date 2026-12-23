@@ -81,6 +81,26 @@ export class FleetUtils {
         }).catch(() => null);
     }
 
+    /**
+     * 'same' when the list button DOM node is the identical element
+     * seen on the previous call, 'new' when it was (re)created since,
+     * null when absent. A game re-render replaces the node, so node
+     * identity is the settle signal (2026-12-24 fix v2.1).
+     */
+    private async listButtonNodeState(): Promise<'same' | 'new' | null> {
+        return await this.page.evaluate(() => {
+            const span = document.querySelector('#listDepartAmount');
+            const btn = span ? span.parentElement : null;
+            if (!btn) return null;
+            const w = window as unknown as { __am4DepartBtn?: unknown };
+            if (w.__am4DepartBtn !== btn) {
+                w.__am4DepartBtn = btn;
+                return 'new';
+            }
+            return 'same';
+        }).catch(() => null);
+    }
+
     public async departPlanes(reopenPanel?: () => Promise<void>) {
         console.log('Looking if there are any planes to be departed...');
 
@@ -117,22 +137,34 @@ export class FleetUtils {
             let stalls = 0;
             let attempts = 0;
             while (attempts < 4 && prev > 0 && stalls < 2 && !toastSeen) {
-                // Wait for the panel to settle.
+                // Wait for the panel to settle. v2 used "amount
+                // unchanged across two reads" as the settle signal;
+                // round 51432553707 showed that misfiring at a busy
+                // airport - landings keep the counter moving, the
+                // wait gave up after ~1 minute and the modal had to
+                // mop up. v2.1 settles on the signal that actually
+                // matters: the button is the SAME DOM node across
+                // two reads 3s apart (a re-render replaces the node)
+                // and visible; the amount may move meanwhile.
                 let settled = false;
                 let cur = prev;
                 for (let w = 0; w < 8 && !settled; w++) {
                     const vis = await listButton.waitFor({ state: 'visible', timeout: 5000 })
                         .then(() => true)
                         .catch(() => false);
+                    const node1 = await this.listButtonNodeState();
                     const a1 = await this.readListAmount();
                     await this.page.waitForTimeout(3000);
+                    const node2 = await this.listButtonNodeState();
                     const a2 = await this.readListAmount();
                     if (a2 !== null)
                         cur = a2;
-                    if (vis && a1 !== null && a1 === a2)
+                    if (vis && node1 === 'same' && node2 === 'same' && a2 !== null)
                         settled = true;
-                    else
+                    else {
+                        console.log(`[Depart] Settle check ${w + 1}: visible=${vis} node=${node1}/${node2} amount=${a1}->${a2}; waiting for the panel to settle.`);
                         await this.page.mouse.click(400, 20).catch(() => null);
+                    }
                 }
                 if (!settled) {
                     console.log('[Depart] List panel never settled (visible + stable amount); falling back to the modal path.');
