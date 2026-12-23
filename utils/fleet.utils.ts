@@ -98,7 +98,26 @@ export class FleetUtils {
         const listButton = this.page.locator('xpath=//span[@id="listDepartAmount"]/parent::button');
         const amount0 = await this.readListAmount();
 
+        // 2026-12-24 hotfix (first live rounds 51396384245 /
+        // 51402519069): in the bot's real module sequence the list
+        // button is present in the DOM with a correct count but NOT
+        // visible, and moveAndClick's boundingBox() waited on it for
+        // the full 420s test timeout - the click never fired, the
+        // modal fallback was starved, 0 aircraft departed and both
+        // rounds went red. The list path is therefore gated on a
+        // short bounded visibility check and uses a bounded direct
+        // click; when the button is not visible the modal path below
+        // runs as primary, exactly like the pre-fix flow.
+        let listVisible = false;
         if (amount0 !== null && amount0 > 0) {
+            listVisible = await listButton.waitFor({ state: 'visible', timeout: 8000 })
+                .then(() => true)
+                .catch(() => false);
+            if (!listVisible)
+                console.log('[Depart] List panel button not visible in this state; using the modal path.');
+        }
+
+        if (amount0 !== null && amount0 > 0 && listVisible) {
             listUsed = true;
             let prev = amount0;
             let stalls = 0;
@@ -113,19 +132,24 @@ export class FleetUtils {
                         console.log('[Depart] No route_depart response within 15s; verifying by amount recount.');
                         return false;
                     }),
-                    this.moveAndClick(listButton).then(() => true).catch((e) => {
+                    (async () => {
+                        const box = await listButton.boundingBox({ timeout: 3000 }).catch(() => null);
+                        if (box)
+                            await this.humanMouseMove(box.x + box.width / 2, box.y + box.height / 2);
+                        await listButton.click({ timeout: 10000 });
+                    })().then(() => true).catch((e) => {
                         console.log('[Depart] List panel click failed; falling back to the modal path: ' + String(e).slice(0, 160));
                         return false;
                     })
                 ]).then(([, ok]) => ok);
                 clicks++;
-                totalClicks++;
                 if (!clickOk) {
                     // Button not actionable in this state; the modal
                     // sweep below takes over from here.
                     stalls = 2;
                     break;
                 }
+                totalClicks++;
                 await GeneralUtils.randomSleep(2000, 3500);
 
                 const cantDepartPlane = await this.page.getByText('\u00d7Unable to departSome A/C was').isVisible().catch(() => false);
