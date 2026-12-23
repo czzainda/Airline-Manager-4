@@ -1,76 +1,53 @@
 {
-  "runStartedAt": "2026-12-23T16:44:45.713Z",
-  "probe": "v2-left-panel",
+  "runStartedAt": "2026-12-23T19:44:47.251Z",
+  "probe": "v3-visibility",
   "arrived": true,
-  "finalUrl": "https://www.airlinemanager.com/?gameType=web",
-  "left_baseline": {
-    "wrapPresent": true,
+  "facts_s0_arrival": {
+    "amount": "1",
+    "btnVisible": true,
     "wrapVisible": true,
-    "amount": "5",
-    "flightRows": 288,
-    "landedInContainer": 5,
-    "containerExcerpt": " B-017\n8.67%\nLANDED\n B-060\n3.81%\nLANDED\n B-151\n5.58%\nLANDED\n B-152\n2.01%\nLANDED\n B-176\n7.71%\nLANDED"
+    "chain": [
+      "DIV#listDepartAll display=block vis=visible offParent=y",
+      "DIV display=flex vis=visible offParent=y",
+      "DIV#flightInfoSecContainer display=block vis=visible offParent=y",
+      "DIV#flightInfo display=block vis=visible offParent=y",
+      "DIV display=block vis=visible offParent=y",
+      "DIV#main display=block vis=visible offParent=y",
+      "BODY display=block vis=visible offParent=n",
+      "HTML display=block vis=visible offParent=n"
+    ]
   },
-  "modalOpenBaseline": true,
-  "modal_baseline": {
-    "btnPresent": true,
-    "btnText": "Depart 6",
-    "departableRows": 6,
-    "routeRows": 6
-  },
-  "left_growth0": {
-    "wrapPresent": true,
+  "trigger": "s0_arrival",
+  "facts_s5_beforeClick": {
+    "amount": "1",
+    "btnVisible": true,
     "wrapVisible": true,
-    "amount": "9",
-    "flightRows": 288,
-    "landedInContainer": 9,
-    "containerExcerpt": " B-093\n3.08%\nLANDED\n B-020-9\n6.04%\nLANDED\n B-056\n3.99%\nLANDED\n B-309\n0.53%\nLANDED\n B-017\n8.67%\nLANDED\n B-060\n3.81%\nLANDED\n B-151\n5.58%\nLANDED\n B-152\n2.01%\nLANDED\n B-176\n7.71%\nLANDED"
+    "chain": [
+      "DIV#listDepartAll display=block vis=visible offParent=y",
+      "DIV display=flex vis=visible offParent=y",
+      "DIV#flightInfoSecContainer display=block vis=visible offParent=y",
+      "DIV#flightInfo display=block vis=visible offParent=y",
+      "DIV display=block vis=visible offParent=y",
+      "DIV#main display=block vis=visible offParent=y",
+      "BODY display=block vis=visible offParent=n",
+      "HTML display=block vis=visible offParent=n"
+    ]
   },
-  "left_growth1": {
-    "wrapPresent": true,
-    "wrapVisible": true,
-    "amount": "9",
-    "flightRows": 288,
-    "landedInContainer": 9,
-    "containerExcerpt": " B-093\n3.08%\nLANDED\n B-020-9\n6.04%\nLANDED\n B-056\n3.99%\nLANDED\n B-309\n0.53%\nLANDED\n B-017\n8.67%\nLANDED\n B-060\n3.81%\nLANDED\n B-151\n5.58%\nLANDED\n B-152\n2.01%\nLANDED\n B-176\n7.71%\nLANDED"
-  },
-  "reloadedMidway": true,
-  "left_growth2": {
-    "wrapPresent": true,
-    "wrapVisible": true,
-    "amount": "12",
-    "flightRows": 288,
-    "landedInContainer": 12,
-    "containerExcerpt": " B-017\n8.67%\nLANDED\n B-020-9\n6.04%\nLANDED\n B-056\n3.99%\nLANDED\n B-057\n2.58%\nLANDED\n B-060\n3.81%\nLANDED\n B-093\n3.08%\nLANDED\n B-150\n0.00%\nLANDED\n B-151\n5.58%\nLANDED\n B-152\n2.01%\nLANDED\n B-161\n2.00%\nLANDED\n B-176\n7.71%\nLANDED\n B-309\n0.53%\nLANDED"
-  },
-  "left_growth3": {
-    "wrapPresent": true,
-    "wrapVisible": true,
-    "amount": "15",
-    "flightRows": 288,
-    "landedInContainer": 15,
-    "containerExcerpt": " B-172\n7.84%\nLANDED\n B-119\n0.98%\nLANDED\n B-129\n3.30%\nLANDED\n B-017\n8.67%\nLANDED\n B-020-9\n6.04%\nLANDED\n B-056\n3.99%\nLANDED\n B-057\n2.58%\nLANDED\n B-060\n3.81%\nLANDED\n B-093\n3.08%\nLANDED\n B-150\n0.00%\nLANDED\n B-151\n5.58%\nLANDED\n B-152\n2.01%\nLANDED\n B-161\n2.00%\nLANDED\n B-176\n7.71%\nLANDED\n B-309\n0.53%\nLANDED"
-  },
-  "left_growth4": {
-    "wrapPresent": true,
-    "wrapVisible": true,
-    "amount": "19",
-    "flightRows": 288,
-    "landedInContainer": 19,
-    "containerExcerpt": " B-090\n7.85%\nLANDED\n B-143\n7.03%\nLANDED\n B-138\n9.19%\nLANDED\n B-135\n8.24%\nLANDED\n B-172\n7.84%\nLANDED\n B-119\n0.98%\nLANDED\n B-129\n3.30%\nLANDED\n B-017\n8.67%\nLANDED\n B-020-9\n6.04%\nLANDED\n B-056\n3.99%\nLANDED\n B-057\n2.58%\nLANDED\n B-060\n3.81%\nLANDED\n B-093\n3.08%\nLANDED\n B-150\n0.00%\nLANDED\n B-151\n5.58%\nLANDED\n B-152\n2.01%\nLANDED\n B-161\n2.00%\nLANDED\n B-176\n7.71%\nLANDED\n B-309\n0.53%\nLANDED"
-  },
-  "amountBeforeClick": 19,
-  "clickRequestUrl": "https://www.airlinemanager.com/route_depart.php?mode=all&ids=x&fbSig=false&_=1798044840251",
-  "clickIdsCount": 1,
-  "clickStatus": 200,
-  "left_afterClick": {
-    "wrapPresent": true,
-    "wrapVisible": false,
+  "facts_s6_afterClick": {
     "amount": "0",
-    "flightRows": 288,
-    "landedInContainer": 0,
-    "containerExcerpt": ""
+    "btnVisible": false,
+    "wrapVisible": false,
+    "chain": [
+      "DIV#listDepartAll display=none vis=visible offParent=n",
+      "DIV display=flex vis=visible offParent=y",
+      "DIV#flightInfoSecContainer display=block vis=visible offParent=y",
+      "DIV#flightInfo display=block vis=visible offParent=y",
+      "DIV display=block vis=visible offParent=y",
+      "DIV#main display=block vis=visible offParent=y",
+      "BODY display=block vis=visible offParent=n",
+      "HTML display=block vis=visible offParent=n"
+    ]
   },
-  "modalOpenAfter": false,
-  "entriesCaptured": 256
+  "clickBefore": "1",
+  "clickAfter": "0"
 }
