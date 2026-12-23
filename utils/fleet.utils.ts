@@ -98,31 +98,56 @@ export class FleetUtils {
         const listButton = this.page.locator('xpath=//span[@id="listDepartAmount"]/parent::button');
         const amount0 = await this.readListAmount();
 
-        // 2026-12-24 hotfix (first live rounds 51396384245 /
-        // 51402519069): in the bot's real module sequence the list
-        // button is present in the DOM with a correct count but NOT
-        // visible, and moveAndClick's boundingBox() waited on it for
-        // the full 420s test timeout - the click never fired, the
-        // modal fallback was starved, 0 aircraft departed and both
-        // rounds went red. The list path is therefore gated on a
-        // short bounded visibility check and uses a bounded direct
-        // click; when the button is not visible the modal path below
-        // runs as primary, exactly like the pre-fix flow.
-        let listVisible = false;
+        // 2026-12-24 fix v2 (after live rounds 51396384245 /
+        // 51402519069 / 51408712063 / 51414713128): the list button's
+        // behaviour in the bot's real flow is a race against the
+        // flight-info section re-rendering. Observed, in order:
+        // boundingBox() waiting the full 420s test timeout (element
+        // without a box), a click resolving while the amount did not
+        // move, then the button being detached from the DOM when the
+        // retry came 8s later ("waiting for locator" for the whole
+        // 10s click timeout) - and one round (51414713128) where it
+        // simply worked: 17 departed, amount to 0. The list path
+        // therefore waits for the panel to SETTLE before every click
+        // (button visible AND the amount unchanged across two reads
+        // 3s apart, up to ~45s), retries a bounded number of times,
+        // and only then falls back to the modal path below.
         if (amount0 !== null && amount0 > 0) {
-            listVisible = await listButton.waitFor({ state: 'visible', timeout: 8000 })
-                .then(() => true)
-                .catch(() => false);
-            if (!listVisible)
-                console.log('[Depart] List panel button not visible in this state; using the modal path.');
-        }
-
-        if (amount0 !== null && amount0 > 0 && listVisible) {
-            listUsed = true;
             let prev = amount0;
             let stalls = 0;
-            let clicks = 0;
-            while (clicks < 3 && prev > 0 && stalls < 2 && !toastSeen) {
+            let attempts = 0;
+            while (attempts < 4 && prev > 0 && stalls < 2 && !toastSeen) {
+                // Wait for the panel to settle.
+                let settled = false;
+                let cur = prev;
+                for (let w = 0; w < 8 && !settled; w++) {
+                    const vis = await listButton.waitFor({ state: 'visible', timeout: 5000 })
+                        .then(() => true)
+                        .catch(() => false);
+                    const a1 = await this.readListAmount();
+                    await this.page.waitForTimeout(3000);
+                    const a2 = await this.readListAmount();
+                    if (a2 !== null)
+                        cur = a2;
+                    if (vis && a1 !== null && a1 === a2)
+                        settled = true;
+                    else
+                        await this.page.mouse.click(400, 20).catch(() => null);
+                }
+                if (!settled) {
+                    console.log('[Depart] List panel never settled (visible + stable amount); falling back to the modal path.');
+                    break;
+                }
+                if (cur === 0) {
+                    prev = 0;
+                    break;
+                }
+                if (cur !== prev) {
+                    console.log(`[Depart] List amount moved while settling: ${prev} -> ${cur}.`);
+                    prev = cur;
+                }
+
+                listUsed = true;
                 console.log(`[Depart] List panel: ${prev} aircraft landed; departing all in one click...`);
                 const clickOk = await Promise.all([
                     this.page.waitForResponse(response =>
@@ -136,20 +161,15 @@ export class FleetUtils {
                         const box = await listButton.boundingBox({ timeout: 3000 }).catch(() => null);
                         if (box)
                             await this.humanMouseMove(box.x + box.width / 2, box.y + box.height / 2);
-                        await listButton.click({ timeout: 10000 });
+                        await listButton.click({ timeout: 12000 });
                     })().then(() => true).catch((e) => {
-                        console.log('[Depart] List panel click failed; falling back to the modal path: ' + String(e).slice(0, 160));
+                        console.log('[Depart] List panel click failed; will re-settle and retry or fall back: ' + String(e).slice(0, 160));
                         return false;
                     })
                 ]).then(([, ok]) => ok);
-                clicks++;
-                if (!clickOk) {
-                    // Button not actionable in this state; the modal
-                    // sweep below takes over from here.
-                    stalls = 2;
-                    break;
-                }
-                totalClicks++;
+                attempts++;
+                if (clickOk)
+                    totalClicks++;
                 await GeneralUtils.randomSleep(2000, 3500);
 
                 const cantDepartPlane = await this.page.getByText('\u00d7Unable to departSome A/C was').isVisible().catch(() => false);
@@ -162,15 +182,15 @@ export class FleetUtils {
                 // Recount with a settle loop: the amount updates
                 // asynchronously after the depart response.
                 let now: number | null = null;
-                for (let i = 0; i < 5; i++) {
+                for (let i = 0; i < 8; i++) {
                     now = await this.readListAmount();
                     if (now !== null && now < prev) break;
                     await this.page.waitForTimeout(1000);
                 }
                 if (now === null) {
                     // Span gone: the panel hides itself when nothing
-                    // is landed (probe v2 evidence), treat as 0 only
-                    // if the button is also not visible.
+                    // is landed (probe v2/v3 evidence), treat as 0
+                    // only if the button is also not visible.
                     const btnVisible = await listButton.isVisible().catch(() => false);
                     now = btnVisible ? prev : 0;
                 }
