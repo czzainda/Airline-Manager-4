@@ -250,7 +250,11 @@ test('All Operations', async ({ page }) => {
       // Jeda stabilisasi menunggu animasi panel rute terbuka sempurna
       await GeneralUtils.randomSleep(4000, 6000);
     };
-    await openDepartPanel();
+    // 2026-12-24: the panel is no longer pre-opened. departPlanes now
+    // departs via the main-screen list panel button first (one click,
+    // route_depart.php?mode=all, verified by departprobe v1/v2) and
+    // only opens the routes panel through this callback when it needs
+    // the modal path as fallback / straggler sweep.
 
     try {
       // Jalankan fungsi depart bawaan fleetUtils (yang di dalamnya sudah di-upgrade)
