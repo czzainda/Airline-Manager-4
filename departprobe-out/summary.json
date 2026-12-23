@@ -1,53 +1,42 @@
 {
-  "runStartedAt": "2026-12-23T19:44:47.251Z",
-  "probe": "v3-visibility",
+  "runStartedAt": "2026-12-23T22:44:51.736Z",
+  "probe": "v5-readiness",
   "arrived": true,
-  "facts_s0_arrival": {
-    "amount": "1",
+  "amountAtTest": 2,
+  "facts_t0_before": {
+    "amount": "2",
     "btnVisible": true,
-    "wrapVisible": true,
-    "chain": [
-      "DIV#listDepartAll display=block vis=visible offParent=y",
-      "DIV display=flex vis=visible offParent=y",
-      "DIV#flightInfoSecContainer display=block vis=visible offParent=y",
-      "DIV#flightInfo display=block vis=visible offParent=y",
-      "DIV display=block vis=visible offParent=y",
-      "DIV#main display=block vis=visible offParent=y",
-      "BODY display=block vis=visible offParent=n",
-      "HTML display=block vis=visible offParent=n"
-    ]
+    "wrapVisible": true
   },
-  "trigger": "s0_arrival",
-  "facts_s5_beforeClick": {
-    "amount": "1",
-    "btnVisible": true,
-    "wrapVisible": true,
-    "chain": [
-      "DIV#listDepartAll display=block vis=visible offParent=y",
-      "DIV display=flex vis=visible offParent=y",
-      "DIV#flightInfoSecContainer display=block vis=visible offParent=y",
-      "DIV#flightInfo display=block vis=visible offParent=y",
-      "DIV display=block vis=visible offParent=y",
-      "DIV#main display=block vis=visible offParent=y",
-      "BODY display=block vis=visible offParent=n",
-      "HTML display=block vis=visible offParent=n"
-    ]
+  "departRequests": [
+    "https://www.airlinemanager.com/route_depart.php?mode=all&ids=x&fbSig=false&_=1798065907870"
+  ],
+  "click_first": {
+    "before": 2,
+    "after": 0
   },
-  "facts_s6_afterClick": {
+  "facts_t1_after_first": {
     "amount": "0",
     "btnVisible": false,
-    "wrapVisible": false,
-    "chain": [
-      "DIV#listDepartAll display=none vis=visible offParent=n",
-      "DIV display=flex vis=visible offParent=y",
-      "DIV#flightInfoSecContainer display=block vis=visible offParent=y",
-      "DIV#flightInfo display=block vis=visible offParent=y",
-      "DIV display=block vis=visible offParent=y",
-      "DIV#main display=block vis=visible offParent=y",
-      "BODY display=block vis=visible offParent=n",
-      "HTML display=block vis=visible offParent=n"
-    ]
+    "wrapVisible": false
   },
-  "clickBefore": "1",
-  "clickAfter": "0"
+  "facts_t2_after_wait": {
+    "amount": "1",
+    "btnVisible": true,
+    "wrapVisible": true
+  },
+  "click_second": {
+    "before": 1,
+    "after": 2
+  },
+  "facts_t3_after_second": {
+    "amount": "2",
+    "btnVisible": true,
+    "wrapVisible": true
+  },
+  "verdict": {
+    "firstClickDeparted": 2,
+    "waitingAmount": 1,
+    "secondClickDeparted": -1
+  }
 }
