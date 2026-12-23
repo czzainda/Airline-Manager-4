@@ -1,36 +1,30 @@
-// Depart probe v3 (2026-12-24). Why is the main-screen list-panel
-// Depart button (#listDepartAll / #listDepartAmount) not VISIBLE
-// in the bot's real module sequence, when probe v2 could click it?
-// (Fix v1's live rounds 51396384245 / 51402519069: the button was
-// in the DOM with the right count but boundingBox() waited the
-// full 420s test timeout - the element was not visible, 0 departed,
-// both rounds red. The hotfix gates the list path on visibility;
-// this probe finds what makes it visible so the path can be used.)
-//
-// Method: log in (bot-identical environment), then step through
-// candidate UI actions, dumping after each: the amount, whether
-// the button/wrap are visible, and the ancestor chain of
-// #listDepartAll with each ancestor's display/visibility - the
-// chain names the exact container that is toggled. Steps:
-//   S0 arrival baseline          S3 after page reload
-//   S1 after blank click         S4 after clicking a flight row
-//   S2 after modal open + close     (showFlightInfo)
-// The first step that makes the button visible is the trigger.
-// If it becomes visible, click it ONCE and verify amount -> 0.
-// Screenshots s0..s4 committed alongside. Incremental writes,
-// never throws.
+// Depart probe v5 (2026-12-24). Readiness test for the list-panel
+// Depart button. Production evidence so far: in bot rounds the
+// list click sometimes departs everything (17, 18, 19 in probes /
+// lucky rounds), sometimes a part (10 of 20), sometimes ZERO with
+// a 200 response - after which the panel hides for a minute+.
+// Hypothesis: freshly landed aircraft are not immediately
+// departable (post-landing turnaround); mode=all departs only
+// the ready subset. A :44-gap probe sees mostly FRESH landings
+// (the :37 bot round just swept), so: click once, record how
+// many depart; wait 5 minutes; click again - if the remainder
+// now departs, readiness is confirmed and the production fix is
+// patient re-clicking. If the second click also departs 0,
+// readiness is refuted.
+// Read-mostly: the only game actions are the two Depart clicks
+// (the bot's own routine action). Incremental writes, never throws.
 
 import { test } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import { GeneralUtils } from '../utils/general.utils';
 
-test.setTimeout(900000);
+test.setTimeout(1200000);
 
 const OUT = 'departprobe-out';
 
 function log(msg: string) {
-    console.log('[Departprobe3] ' + msg);
+    console.log('[Departprobe5] ' + msg);
 }
 
 function writeFile(name: string, content: string) {
@@ -38,16 +32,36 @@ function writeFile(name: string, content: string) {
     fs.writeFileSync(path.join(OUT, name), content, 'utf8');
 }
 
-test('Depart probe v3 - list button visibility trigger', async ({ page }) => {
-    const summary: Record<string, unknown> = { runStartedAt: new Date().toISOString(), probe: 'v3-visibility' };
+test('Depart probe v5 - list depart readiness', async ({ page }) => {
+    const summary: Record<string, unknown> = { runStartedAt: new Date().toISOString(), probe: 'v5-readiness' };
     const saveSummary = () => writeFile('summary.json', JSON.stringify(summary, null, 2));
+    const departRequests: string[] = [];
+
+    page.on('request', (req) => {
+        if (req.url().includes('route_depart.php')) {
+            departRequests.push(req.url());
+            summary.departRequests = departRequests;
+            saveSummary();
+        }
+    });
+
+    const amount = async (): Promise<number | null> => {
+        return await page
+            .evaluate(() => {
+                const span = document.querySelector('#listDepartAmount');
+                if (!span) return null;
+                const n = parseInt(((span as HTMLElement).innerText || '').replace(/[^0-9]/g, ''), 10);
+                return Number.isNaN(n) ? null : n;
+            })
+            .catch(() => null);
+    };
 
     const facts = async (tag: string) => {
         const f = await page
             .evaluate(() => {
                 const span = document.querySelector('#listDepartAmount');
-                const wrap = document.querySelector('#listDepartAll');
                 const btn = span ? (span as HTMLElement).parentElement : null;
+                const wrap = document.querySelector('#listDepartAll');
                 const vis = (el: Element | null): boolean => {
                     if (!el) return false;
                     const h = el as HTMLElement;
@@ -55,31 +69,33 @@ test('Depart probe v3 - list button visibility trigger', async ({ page }) => {
                     const cs = window.getComputedStyle(h);
                     return cs.display !== 'none' && cs.visibility !== 'hidden';
                 };
-                const chain: string[] = [];
-                let el: Element | null = wrap;
-                for (let i = 0; i < 9 && el; i++) {
-                    const h = el as HTMLElement;
-                    const cs = window.getComputedStyle(h);
-                    chain.push(
-                        h.tagName + (h.id ? '#' + h.id : '') +
-                        ' display=' + cs.display + ' vis=' + cs.visibility +
-                        ' offParent=' + (h.offsetParent ? 'y' : 'n')
-                    );
-                    el = el.parentElement;
-                }
                 return {
                     amount: span ? (span as HTMLElement).innerText : null,
                     btnVisible: vis(btn),
                     wrapVisible: vis(wrap),
-                    chain,
                 };
             })
-            .catch((e) => ({ error: String(e).slice(0, 200) }));
+            .catch((e) => ({ error: String(e).slice(0, 160) }));
         summary['facts_' + tag] = f;
         saveSummary();
-        log(`Facts [${tag}]: ` + JSON.stringify(f).slice(0, 500));
+        log(`Facts [${tag}]: ` + JSON.stringify(f));
         await page.screenshot({ path: path.join(OUT, tag + '.png') }).catch(() => {});
-        return f as { btnVisible?: boolean; amount?: string | null };
+        return f;
+    };
+
+    const clickList = async (tag: string) => {
+        const before = await amount();
+        await page
+            .locator('xpath=//span[@id="listDepartAmount"]/parent::button')
+            .click({ timeout: 12000 })
+            .then(() => log(`Click [${tag}] resolved.`))
+            .catch((e) => log(`Click [${tag}] failed: ` + String(e).slice(0, 140)));
+        await page.waitForTimeout(6000);
+        const after = await amount();
+        summary['click_' + tag] = { before, after };
+        saveSummary();
+        log(`Click [${tag}]: amount ${before} -> ${after}`);
+        return { before, after };
     };
 
     try {
@@ -103,61 +119,37 @@ test('Depart probe v3 - list button visibility trigger', async ({ page }) => {
             log('Never arrived at the game map.');
         } else {
             await page.waitForTimeout(3000);
-            let f = await facts('s0_arrival');
-            let trigger = f.btnVisible ? 's0_arrival' : '';
-
-            if (!trigger) {
-                await page.mouse.click(400, 20).catch(() => {});
-                await page.waitForTimeout(1500);
-                f = await facts('s1_blankclick');
-                if (f.btnVisible) trigger = 's1_blankclick';
+            // Wait until at least 6 aircraft are landed (fresh ones
+            // accumulate after the :37 bot sweep), max ~6 minutes.
+            let a = await amount();
+            for (let w = 0; w < 12 && (a === null || a < 6); w++) {
+                log(`Waiting for landings: amount=${a}`);
+                await page.waitForTimeout(30000);
+                a = await amount();
             }
-
-            if (!trigger) {
-                // Open the routes modal (bot's old pre-open), then close it.
-                await GeneralUtils.moveAndClick(page, page.locator('#mapRoutes').locator('img'), 30000).catch(() => {});
-                await page.locator('#departAll').waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
-                await page.waitForTimeout(1500);
-                await page.mouse.click(400, 20).catch(() => {});
-                await page.waitForTimeout(1500);
-                f = await facts('s2_modal_open_close');
-                if (f.btnVisible) trigger = 's2_modal_open_close';
-            }
-
-            if (!trigger) {
-                await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-                await page.waitForTimeout(6000);
-                f = await facts('s3_reload');
-                if (f.btnVisible) trigger = 's3_reload';
-            }
-
-            if (!trigger) {
-                // Click the first flight row (fires showFlightInfo).
-                await page.locator('#flightInfoSecContainerContent .flight-list').first()
-                    .click({ timeout: 6000 })
-                    .catch((e) => log('Flight row click failed: ' + String(e).slice(0, 120)));
-                await page.waitForTimeout(2500);
-                f = await facts('s4_flightrow');
-                if (f.btnVisible) trigger = 's4_flightrow';
-            }
-
-            summary.trigger = trigger || 'none';
+            summary.amountAtTest = a;
             saveSummary();
-            log(`Visibility trigger: ${trigger || 'none'}`);
+            await facts('t0_before');
 
-            if (trigger) {
-                // One real click on the now-visible button; verify.
-                const before = await facts('s5_beforeClick');
-                await page
-                    .locator('xpath=//span[@id="listDepartAmount"]/parent::button')
-                    .click({ timeout: 10000 })
-                    .catch((e) => log('List click failed: ' + String(e).slice(0, 160)));
-                await page.waitForTimeout(5000);
-                const after = await facts('s6_afterClick');
-                summary.clickBefore = before.amount ?? null;
-                summary.clickAfter = after.amount ?? null;
-                saveSummary();
-            }
+            const c1 = await clickList('first');
+            await facts('t1_after_first');
+
+            // The readiness question: does time alone unlock the rest?
+            log('Waiting 5 minutes before the second click...');
+            await page.waitForTimeout(300000);
+            await facts('t2_after_wait');
+            const mid = await amount();
+
+            const c2 = await clickList('second');
+            await facts('t3_after_second');
+
+            summary.verdict = {
+                firstClickDeparted: c1.before !== null && c1.after !== null ? c1.before - c1.after : null,
+                waitingAmount: mid,
+                secondClickDeparted: c2.before !== null && c2.after !== null ? c2.before - c2.after : null,
+            };
+            saveSummary();
+            log('Verdict: ' + JSON.stringify(summary.verdict));
         }
     } catch (e) {
         log('Probe aborted with: ' + String(e).slice(0, 300));
