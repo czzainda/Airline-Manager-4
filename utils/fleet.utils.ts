@@ -53,9 +53,162 @@ export class FleetUtils {
         await GeneralUtils.humanClick(this.page, locator);
     }
 
+    /**
+     * 2026-12-24: primary depart path is now the main-screen list
+     * panel button (span #listDepartAmount inside #listDepartAll).
+     * Probes on 2026-12-23/24 (departprobe v1/v2, run in this bot's
+     * own 1280x720 environment) proved the routes-panel modal button
+     * #departAll only ever sends the ids rendered in its Departure
+     * List - 4 aircraft per click in production (17 clicks for 65
+     * routes on 2026-12-23) - while the list panel button fires
+     * route_depart.php?mode=all and departs EVERY landed aircraft in
+     * one click (verified 8, 14 and 19 -> 0). The modal path is kept
+     * below as fallback / straggler sweep with its original safety
+     * semantics (absence must persist, stuck depart throws loudly).
+     *
+     * Click target for the list button is the visible amount span's
+     * parent button - never the hidden decoy button next to it.
+     * Playwright clicks are trusted events, so the game's
+     * !isTrusted hook on this button stays silent.
+     */
+    private async readListAmount(): Promise<number | null> {
+        return await this.page.evaluate(() => {
+            const span = document.querySelector('#listDepartAmount');
+            if (!span) return null;
+            const t = (span as HTMLElement).innerText || span.textContent || '';
+            const n = parseInt(t.replace(/[^0-9]/g, ''), 10);
+            return Number.isNaN(n) ? null : n;
+        }).catch(() => null);
+    }
+
     public async departPlanes(reopenPanel?: () => Promise<void>) {
         console.log('Looking if there are any planes to be departed...');
 
+        // Settle on the main screen first: close whatever panel the
+        // previous module left open so the list panel is reachable.
+        await this.page.mouse.click(400, 20).catch(() => null);
+        await GeneralUtils.randomSleep(1200, 2000);
+
+        let totalClicks = 0;
+        let toastSeen = false;
+        let listUsed = false;
+        let listDeparted = 0;
+        let listFinal: number | null = null;
+
+        const listButton = this.page.locator('xpath=//span[@id="listDepartAmount"]/parent::button');
+        const amount0 = await this.readListAmount();
+
+        if (amount0 !== null && amount0 > 0) {
+            listUsed = true;
+            let prev = amount0;
+            let stalls = 0;
+            let clicks = 0;
+            while (clicks < 3 && prev > 0 && stalls < 2 && !toastSeen) {
+                console.log(`[Depart] List panel: ${prev} aircraft landed; departing all in one click...`);
+                const clickOk = await Promise.all([
+                    this.page.waitForResponse(response =>
+                        response.url().includes('route_depart.php') && response.status() === 200,
+                        { timeout: 15000 }
+                    ).then(() => true).catch(() => {
+                        console.log('[Depart] No route_depart response within 15s; verifying by amount recount.');
+                        return false;
+                    }),
+                    this.moveAndClick(listButton).then(() => true).catch((e) => {
+                        console.log('[Depart] List panel click failed; falling back to the modal path: ' + String(e).slice(0, 160));
+                        return false;
+                    })
+                ]).then(([, ok]) => ok);
+                clicks++;
+                totalClicks++;
+                if (!clickOk) {
+                    // Button not actionable in this state; the modal
+                    // sweep below takes over from here.
+                    stalls = 2;
+                    break;
+                }
+                await GeneralUtils.randomSleep(2000, 3500);
+
+                const cantDepartPlane = await this.page.getByText('\u00d7Unable to departSome A/C was').isVisible().catch(() => false);
+                if (cantDepartPlane) {
+                    toastSeen = true;
+                    console.log('[Depart] Game showed the "Unable to depart" toast; stopping list-panel clicks.');
+                    break;
+                }
+
+                // Recount with a settle loop: the amount updates
+                // asynchronously after the depart response.
+                let now: number | null = null;
+                for (let i = 0; i < 5; i++) {
+                    now = await this.readListAmount();
+                    if (now !== null && now < prev) break;
+                    await this.page.waitForTimeout(1000);
+                }
+                if (now === null) {
+                    // Span gone: the panel hides itself when nothing
+                    // is landed (probe v2 evidence), treat as 0 only
+                    // if the button is also not visible.
+                    const btnVisible = await listButton.isVisible().catch(() => false);
+                    now = btnVisible ? prev : 0;
+                }
+                console.log(`[Depart] List panel amount after click: ${now} (was ${prev}).`);
+                if (now < prev) {
+                    listDeparted += prev - now;
+                    stalls = 0;
+                } else {
+                    stalls++;
+                }
+                prev = now;
+            }
+            listFinal = prev;
+        } else if (amount0 === 0) {
+            // Positive zero: the counter exists and says no aircraft
+            // are landed. The modal sweep below still runs as a
+            // straggler check.
+            listUsed = true;
+            listFinal = 0;
+        }
+
+        // Modal path: primary when the list panel is unavailable,
+        // straggler sweep otherwise (skipped after a toast - the
+        // modal would hit the same undepartable aircraft).
+        let modal = { clicks: 0, toastSeen: false, endVisible: false, everAppeared: false, cleanPass: false };
+        if (!toastSeen) {
+            const sweepOnly = listUsed && listFinal === 0;
+            if (!sweepOnly && reopenPanel) {
+                // The modal has real work to do (list panel missing or
+                // left a remainder): open the routes panel first, as
+                // the pre-2026-12-24 flow did. In sweep-only mode the
+                // panel stays closed unless the modal loop's own
+                // re-open branch finds a straggler.
+                await reopenPanel().catch(() => null);
+            }
+            modal = await this.departViaModal(reopenPanel, sweepOnly ? 8000 : 30000);
+            totalClicks += modal.clicks;
+            toastSeen = toastSeen || modal.toastSeen;
+        }
+
+        console.log(`[Depart] Summary: ${totalClicks} batch(es) departed in total; departAll visible at end: ${modal.endVisible}; unable-to-depart toast seen: ${toastSeen}; list panel departed: ${listDeparted}; list amount at end: ${listFinal === null ? 'n/a' : listFinal}.`);
+        console.log('Departed operations finished.');
+
+        if (listDeparted === 0 && modal.clicks === 0 && !modal.everAppeared && amount0 === null)
+            throw new Error('[Depart] departAll never appeared, even after re-opening the panel; failing loudly instead of passing with 0 departures.');
+
+        if (listFinal !== null && listFinal > 0 && !toastSeen && !modal.everAppeared)
+            throw new Error(`[Depart] List panel still shows ${listFinal} landed aircraft after all attempts; planes were likely left behind.`);
+
+        if (modal.endVisible && !toastSeen && !modal.cleanPass)
+            throw new Error('[Depart] departAll still visible after all passes; planes were likely left behind.');
+    }
+
+    /**
+     * The original routes-panel modal depart loop (pre-2026-12-24
+     * departPlanes body), kept as fallback / straggler sweep. It
+     * clicks #departAll until the button stays gone; the game only
+     * ever sends the ids rendered in the modal's Departure List, so
+     * this needs many clicks for a full wave. Returns its stats;
+     * the caller composes the summary and the throw decisions.
+     */
+    private async departViaModal(reopenPanel?: () => Promise<void>, firstWaitMs: number = 30000): Promise<{ clicks: number; toastSeen: boolean; endVisible: boolean; everAppeared: boolean; cleanPass: boolean }> {
         // 2026-10-25 fix: the old version sampled #departAll with a single
         // instant isVisible(). If the fleet list was still rendering, it saw
         // "no button" and finished with 0 departures in a green run
@@ -81,13 +234,14 @@ export class FleetUtils {
         let reopened = false;
 
         for (let pass = 1; pass <= 3 && !cleanPass; pass++) {
-            let present = await buttonAppears(pass === 1 ? 30000 : 15000);
+            let present = await buttonAppears(pass === 1 ? firstWaitMs : 15000);
             if (present)
                 buttonEverAppeared = true;
 
             let passClicks = 0;
             while (present && passClicks < this.maxTry) {
-                console.log('Departing 20 or less...');
+                const btnText = await departAll.innerText().catch(() => '');
+                console.log(`[Depart] Modal departing (${btnText.trim() || 'Depart ?'})...`);
 
                 // Tunggu respons API rute penerbangan asli selesai diproses jaringan,
                 // dikombinasikan dengan fungsi moveAndClick yang meluncur halus secara acak.
@@ -144,16 +298,9 @@ export class FleetUtils {
         }
 
         const endVisible = await buttonAppears(3000);
-        console.log(`[Depart] Summary: ${totalClicks} batch(es) departed in total; departAll visible at end: ${endVisible}; unable-to-depart toast seen: ${toastSeen}.`);
-        console.log('Departed operations finished.');
-
         if (!buttonEverAppeared && totalClicks === 0)
             console.log('[Depart] WARNING: departAll never appeared in any pass (depart panel may not have opened, or no planes were ready).');
 
-        if (!buttonEverAppeared && totalClicks === 0)
-            throw new Error('[Depart] departAll never appeared, even after re-opening the panel; failing loudly instead of passing with 0 departures.');
-
-        if (endVisible && !toastSeen && !cleanPass)
-            throw new Error('[Depart] departAll still visible after all passes; planes were likely left behind.');
+        return { clicks: totalClicks, toastSeen, endVisible, everAppeared: buttonEverAppeared, cleanPass };
     }
 }
