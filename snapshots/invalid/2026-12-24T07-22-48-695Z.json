@@ -1,0 +1,136 @@
+{
+  "takenAt": "2026-12-24T07:22:48.695Z",
+  "reasons": [
+    "closure: parsed 121 route rows, header says 258",
+    "closure: routes+pending+parked != fleet total 288"
+  ],
+  "header": {
+    "routes": 258,
+    "pending": 30,
+    "parked": 0,
+    "fleet": 288
+  },
+  "healing": [
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-138|19",
+      "loopStart": 140,
+      "resumeStart": 120,
+      "atPage": 8
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-138|19",
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 256,
+      "count": 119,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "panel-reopen",
+      "waitMs": 30000
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-138|19",
+      "loopStart": 140,
+      "resumeStart": 120,
+      "atPage": 8
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-138|19",
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 2,
+      "expected": 256,
+      "count": 119,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "panel-reopen",
+      "waitMs": 30000
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-138|19",
+      "loopStart": 140,
+      "resumeStart": 120,
+      "atPage": 8
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-138|19",
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 3,
+      "expected": 256,
+      "count": 119,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "delayed-recapture",
+      "waitMs": 600000,
+      "expected": 256,
+      "count": 119
+    },
+    {
+      "tab": "Routes",
+      "kind": "panel-reopen",
+      "waitMs": 30000
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop-resume",
+      "signature": "CL-138|19",
+      "loopStart": 140,
+      "resumeStart": 120,
+      "atPage": 8
+    },
+    {
+      "tab": "Routes",
+      "kind": "pagination-loop",
+      "signature": "CL-138|19",
+      "atPage": 10
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 258,
+      "count": 121,
+      "unparsed": 0
+    },
+    {
+      "tab": "Pending",
+      "kind": "drift-sweep",
+      "was": 32,
+      "now": 30
+    }
+  ],
+  "parsedCounts": {
+    "routes": 121,
+    "pending": 30,
+    "parked": 0
+  }
+}
