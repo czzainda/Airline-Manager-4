@@ -1,0 +1,44 @@
+{
+  "runStartedAt": "2026-12-25T01:45:53.388Z",
+  "probe": "snapopen-1",
+  "requests": [
+    "https://www.airlinemanager.com/assets/img/icons/departure_icon.png",
+    "https://www.airlinemanager.com/assets/img/icons/departure_icon2.png",
+    "https://www.airlinemanager.com/assets/img/bonus/duty/duty_popup.png",
+    "https://www.airlinemanager.com/assets/img/menu/fleet_routes_new.png",
+    "https://www.facebook.com/tr/?id=1549746882296959&ev=SubscribedButtonClick&dl=https%3A%2F%2Fwww.airlinemanager.com%2F%3FgameType%3Dweb&rl=https%3A%2F%2Fwww.airlinemanager.com%2F&if=false&ts=1798163177112&iw=false&cd[buttonFeatures]=%7B%22classList%22%3A%22menu-btn-new%22%2C%22destination%22%3A%22%22%2C%22id%22%3A%22mapRoutes%22%2C%22imageUrl%22%3A%22assets%2Fimg%2Fmenu%2Ffleet_routes_new.png%22%2C%22innerText%22%3A%22FLEET%22%2C%22numChildButtons%22%3A0%2C%22tag%22%3A%22div%22%2C%22type%22%3Anull%7D&cd[buttonText]=FLEET&cd[formFeatures]=%5B%5D&cd[pageFeatures]=%7B%22title%22%3A%22AM4%22%7D&sw=1280&sh=720&v=2.9.451&r=stable&ec=1&o=77854&aems=0%3B0&fbp=fb.1.1798163154575.79776629964974468&ler=empty&cdl=API_unavailable&plt=1189.9000000000233&iss=1&ss=%7B%22page_title%22%3A%5B%7B%22rid%22%3A%221120071387680637%22%2C%22v%22%3A%5B%22AM4%22%5D%7D%5D%7D&imft=1&tz=0&it=1798163169413&coo=false&es=automatic&tm=3&expv2[0]=pl1&expv2[1]=el3&expv2[2]=bc1&expv2[3]=ra2&expv2[4]=rp2&expv2[5]=ct3&expv2[6]=hf0&expv2[7]=md0&expv2[8]=ot1&expv2[9]=hv1&expv2[10]=rh0&expv2[11]=ah0&expv2[12]=nv0&rqm=GET",
+    "https://www.airlinemanager.com/routes_main.php?undefined&fbSig=false&_=1798163168776"
+  ],
+  "arrived": true,
+  "facts_t0_arrived": {
+    "tileRect": {
+      "x": 1230,
+      "y": 364,
+      "w": 50,
+      "h": 50
+    },
+    "atPoint": "IMG",
+    "tileVisible": true,
+    "departAllCount": 0,
+    "departAllVisible": false,
+    "departAllChain": "absent",
+    "bodyTextStart": "ACCOUNT $762,946,453 POINTS 6,442 246 Realism player: Cloud Victor2360 / 73,470,435 Lbs / $1,307.01 Hubs Overview Depart 2 B-176 5.04% LANDED B-179 0.84% LANDED Get 4x speed for 4 hours Inflight Landed Parked Pending COM"
+  },
+  "verbatimAttempt1": true,
+  "facts_t1_attempt1": {
+    "tileRect": {
+      "x": 1230,
+      "y": 364,
+      "w": 50,
+      "h": 50
+    },
+    "atPoint": "DIV#popup.modal show",
+    "tileVisible": true,
+    "departAllCount": 1,
+    "departAllVisible": true,
+    "departAllChain": "BUTTON#departAll[display=block,vis=visible] < DIV[display=flex,vis=visible] < DIV#departAllContainer[display=block,vis=visible] < DIV[display=flex,vis=visible] < DIV#routesContainer[display=block,vis=visible]",
+    "bodyTextStart": "ROUTES FLEET ORDER RESEARCH Routes (259) Fleet (288) Parked (0) Pending (29) PAX A/C CARGO A/C 259 ROUTES Cost index Depart 2 1 Next 2,723KM #CL-165 LTAJ - EDDF B-176 - MC-21-400 Demand: 504 / 472 / 161 Depart 2,825KM #C"
+  },
+  "verbatimOpen": true,
+  "finalOpen": true
+}
