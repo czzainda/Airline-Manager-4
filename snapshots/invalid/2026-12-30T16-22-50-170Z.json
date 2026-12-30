@@ -1,0 +1,105 @@
+{
+  "takenAt": "2026-12-30T16:22:50.170Z",
+  "reasons": [
+    "closure: parsed 248 route rows, header says 269",
+    "closure: routes+pending+parked != fleet total 293"
+  ],
+  "header": {
+    "routes": 269,
+    "pending": 24,
+    "parked": 0,
+    "fleet": 293
+  },
+  "healing": [
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 270,
+      "count": 269,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 2,
+      "expected": 270,
+      "count": 269,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 3,
+      "expected": 270,
+      "count": 269,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "page-drift",
+      "round": 1,
+      "rawRows": 270,
+      "distinctRegs": 269,
+      "duplicateRegs": [
+        "B-330"
+      ],
+      "expected": 270,
+      "waitMs": 30000
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 270,
+      "count": 269,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "page-drift",
+      "round": 2,
+      "rawRows": 270,
+      "distinctRegs": 269,
+      "duplicateRegs": [
+        "B-330"
+      ],
+      "expected": 270,
+      "waitMs": 90000
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 270,
+      "count": 269,
+      "unparsed": 0
+    },
+    {
+      "tab": "Routes",
+      "kind": "delayed-recapture",
+      "waitMs": 600000,
+      "expected": 270,
+      "count": 269
+    },
+    {
+      "tab": "Routes",
+      "kind": "recapture",
+      "attempt": 1,
+      "expected": 269,
+      "count": 248,
+      "unparsed": 0
+    },
+    {
+      "tab": "Pending",
+      "kind": "drift-sweep",
+      "was": 23,
+      "now": 24
+    }
+  ],
+  "parsedCounts": {
+    "routes": 248,
+    "pending": 24,
+    "parked": 0
+  }
+}
